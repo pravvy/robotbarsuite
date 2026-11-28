@@ -1,0 +1,2851 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+  />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="A3 Bartender" />
+  <meta name="theme-color" content="#050814" />
+  <title>AGIBOT A3 Ultra — Miami Orbit Sky-Lounge</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700;800&family=Orbitron:wght@600;700;800;900&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
+      background-color: #040711;
+      color: #f8fafc;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      touch-action: manipulation;
+    }
+
+    .font-display {
+      font-family: 'Orbitron', sans-serif;
+    }
+
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Subtle CRT / Hologram scanline overlay */
+    .holo-scanlines {
+      background: linear-gradient(
+        rgba(18, 16, 16, 0) 50%,
+        rgba(0, 0, 0, 0.22) 50%
+      );
+      background-size: 100% 4px;
+    }
+
+    /* Video-game Rank Slam keyframe */
+    @keyframes rankSlam {
+      0% {
+        transform: scale(3.2) rotate(-14deg);
+        opacity: 0;
+        filter: blur(8px);
+      }
+      55% {
+        transform: scale(0.92) rotate(3deg);
+        opacity: 1;
+        filter: blur(0px);
+      }
+      78% {
+        transform: scale(1.06) rotate(-1deg);
+      }
+      100% {
+        transform: scale(1) rotate(0deg);
+        opacity: 1;
+      }
+    }
+
+    .animate-rank-slam {
+      animation: rankSlam 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes modalSlideUp {
+      from {
+        transform: translateY(28px) scale(0.97);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0) scale(1);
+        opacity: 1;
+      }
+    }
+
+    .animate-modal-in {
+      animation: modalSlideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes batteryAlertPulse {
+      0%, 100% {
+        border-color: rgba(245, 158, 11, 0.95);
+        box-shadow: 0 0 12px rgba(245, 158, 11, 0.45);
+      }
+      50% {
+        border-color: rgba(244, 63, 94, 0.95);
+        box-shadow: 0 0 18px rgba(244, 63, 94, 0.75);
+      }
+    }
+
+    .battery-low-pulse {
+      animation: batteryAlertPulse 0.95s infinite ease-in-out;
+    }
+
+    @keyframes overdriveGlow {
+      0%, 100% {
+        box-shadow: 0 0 10px rgba(232, 121, 249, 0.45), inset 0 0 8px rgba(34, 211, 238, 0.3);
+      }
+      50% {
+        box-shadow: 0 0 18px rgba(34, 211, 238, 0.75), inset 0 0 12px rgba(232, 121, 249, 0.45);
+      }
+    }
+
+    .overdrive-active {
+      animation: overdriveGlow 1.4s infinite ease-in-out;
+    }
+
+    @keyframes pulseHalo {
+      0% {
+        transform: scale(0.95);
+        opacity: 0.75;
+      }
+      100% {
+        transform: scale(1.16);
+        opacity: 0;
+      }
+    }
+
+    .shake-pulse-ring {
+      animation: pulseHalo 1.2s infinite ease-out;
+    }
+
+    /* Custom subtle drawer scroll */
+    .thin-scroll::-webkit-scrollbar {
+      width: 4px;
+    }
+    .thin-scroll::-webkit-scrollbar-thumb {
+      background: rgba(56, 189, 248, 0.35);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="flex justify-center items-center bg-[#03050c]">
+  <!-- ================= iPHONE-FIRST APP SHELL (STRICT 100dvh) ================= -->
+  <div
+    id="appShell"
+    class="relative w-full max-w-[460px] h-[100dvh] flex flex-col justify-between bg-[#060a16] sm:border-x sm:border-cyan-500/20 shadow-[0_0_60px_rgba(8,145,178,0.18)] overflow-hidden"
+    style="padding-top: calc(var(--safe-top) + 4px); padding-bottom: calc(var(--safe-bottom) + 6px);"
+  >
+    <!-- ================= 1. TOP ARCADE & TELEMETRY HUD BAR ================= -->
+    <header class="shrink-0 px-2.5 flex items-center justify-between gap-1.5 z-20">
+      <!-- Left: AGIBOT A3 Ultra Identity & Specs Trigger -->
+      <button
+        id="btnOpenSpecs"
+        type="button"
+        class="min-h-[40px] px-2.5 py-1 rounded-xl bg-slate-900/90 border border-cyan-500/35 flex items-center gap-2 active:scale-95 transition text-left"
+        aria-label="AGIBOT A3 Ultra Hardware Specs"
+      >
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399] shrink-0"></span>
+        <div class="leading-tight">
+          <div class="font-display text-[10px] font-extrabold tracking-wider text-white">
+            A3 ULTRA
+          </div>
+          <div class="font-mono-tech text-[9px] text-cyan-300">700 TOPS · 51-DoF</div>
+        </div>
+      </button>
+
+      <!-- Center: Overdrive Multiplier & Tips Counter -->
+      <div class="flex items-center gap-1.5">
+        <div
+          id="overdrivePill"
+          class="min-h-[40px] px-2.5 py-1 rounded-xl bg-slate-900/90 border border-fuchsia-500/40 flex flex-col items-center justify-center leading-none"
+        >
+          <span class="font-display text-[8px] tracking-widest text-fuchsia-300">OVERDRIVE</span>
+          <span id="hudMultiplier" class="font-display text-xs font-black text-cyan-300 mt-0.5">
+            x1.0
+          </span>
+        </div>
+
+        <div
+          class="min-h-[40px] px-2.5 py-1 rounded-xl bg-slate-900/90 border border-emerald-500/35 flex flex-col items-center justify-center leading-none"
+        >
+          <span class="font-mono-tech text-[8px] uppercase text-slate-400">CREDITS</span>
+          <span id="hudTips" class="font-mono-tech text-xs font-extrabold text-emerald-300 mt-0.5">
+            $0
+          </span>
+        </div>
+      </div>
+
+      <!-- Right: Dual 1152Wh Hot-Swap Battery & Audio Control -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button
+          id="btnBattery"
+          type="button"
+          class="min-h-[40px] px-2 py-1 rounded-xl bg-slate-900/90 border border-emerald-500/40 flex items-center gap-1 active:scale-95 transition"
+          title="Dual 1152 Wh Hot-Swap Battery"
+        >
+          <div class="flex gap-0.5">
+            <span id="battCellA" class="w-1.5 h-3 rounded-sm bg-emerald-400"></span>
+            <span id="battCellB" class="w-1.5 h-3 rounded-sm bg-emerald-400"></span>
+          </div>
+          <span id="hudBatteryText" class="font-mono-tech text-[10px] font-bold text-emerald-300">
+            100%
+          </span>
+        </button>
+
+        <button
+          id="btnAudioToggle"
+          type="button"
+          class="min-h-[40px] w-10 rounded-xl bg-slate-900/90 border border-slate-700/80 flex items-center justify-center text-cyan-300 active:scale-95 transition"
+          aria-label="Toggle Synthwave & Foley Audio"
+        >
+          <svg id="iconAudioOn" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M11 5L6 9H2v6h4l5 4V5z" />
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+          </svg>
+          <svg id="iconAudioOff" class="w-4 h-4 text-slate-500 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M11 5L6 9H2v6h4l5 4V5z" />
+            <line x1="23" y1="9" x2="17" y2="15" />
+            <line x1="17" y1="9" x2="23" y2="15" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ================= 2. VIP PATRON ORDER TICKET & COUNTDOWN BAR ================= -->
+    <section class="shrink-0 px-2.5 mt-1.5 z-20">
+      <div
+        id="orderTicketCard"
+        class="rounded-2xl bg-gradient-to-r from-slate-900/95 via-indigo-950/75 to-slate-900/95 border border-cyan-500/35 px-3 py-2 shadow-lg"
+      >
+        <div class="flex items-center justify-between gap-2">
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-1.5">
+              <span
+                id="vipBadge"
+                class="font-display text-[8px] font-bold px-1.5 py-0.5 rounded bg-fuchsia-500/25 border border-fuchsia-400/40 text-fuchsia-200 shrink-0"
+              >
+                VIP #01
+              </span>
+              <span id="vipName" class="text-[11px] font-semibold text-cyan-200 truncate">
+                Vespera Lin · Orbital DJ
+              </span>
+            </div>
+            <div class="flex items-center gap-1.5 mt-0.5">
+              <h1 id="orderTitle" class="text-sm font-extrabold text-white truncate">
+                Neon Miami Mojito
+              </h1>
+              <span
+                id="orderGlassPill"
+                class="font-mono-tech text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-800 text-amber-300 shrink-0"
+              >
+                HIGHBALL
+              </span>
+            </div>
+          </div>
+
+          <!-- Mode Switch & Timer Readout -->
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button
+              id="btnModeSwitch"
+              type="button"
+              class="min-h-[34px] px-2 rounded-lg bg-slate-800/90 border border-slate-700 text-[9px] font-display font-bold text-slate-200 active:scale-95 transition"
+            >
+              SHIFT
+            </button>
+            <div class="text-right min-w-[36px]">
+              <div class="text-[8px] font-mono-tech text-slate-400">TIME</div>
+              <div id="orderTimerText" class="font-mono-tech text-xs font-extrabold text-amber-300">
+                60s
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Recipe Requirement Chips -->
+        <div id="recipeChipsRow" class="flex flex-wrap gap-1 mt-1.5">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Visual Countdown Progress Bar -->
+        <div class="w-full h-1.5 rounded-full bg-slate-800/90 mt-1.5 overflow-hidden">
+          <div
+            id="orderCountdownBar"
+            class="h-full bg-gradient-to-r from-cyan-400 via-sky-400 to-emerald-400 transition-all duration-200"
+            style="width: 100%;"
+          ></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 3. CINEMATIC 60FPS CANVAS STAGE ================= -->
+    <section
+      id="stageViewport"
+      class="relative flex-1 min-h-[180px] mx-2.5 my-1.5 rounded-2xl overflow-hidden border border-cyan-500/30 bg-[#050814] shadow-inner"
+    >
+      <canvas id="gameCanvas" class="block w-full h-full"></canvas>
+
+      <!-- Top-Left Camera & OmniHand Telemetry Overlay -->
+      <div class="absolute top-2 left-2 flex flex-col gap-1 pointer-events-none z-10">
+        <div class="px-2 py-0.5 rounded-md bg-slate-950/75 border border-cyan-500/30 backdrop-blur-sm flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-ping"></span>
+          <span id="camAngleLabel" class="font-mono-tech text-[9px] font-bold text-cyan-200">
+            CAM: ORBIT WIDE
+          </span>
+        </div>
+        <div class="px-2 py-0.5 rounded-md bg-slate-950/75 border border-slate-700/70 backdrop-blur-sm">
+          <span class="font-mono-tech text-[9px] text-slate-300">
+            GRIP: <strong id="teleGrip" class="text-emerald-300">12.8 N</strong> ·
+            <strong id="teleTemp" class="text-sky-300">21.0°C</strong>
+          </span>
+        </div>
+      </div>
+
+      <!-- Top-Right Stage Action Triggers: 360° LiDAR & Bullet-Time Flair -->
+      <div class="absolute top-2 right-2 flex flex-col gap-1.5 z-10">
+        <button
+          id="btnLidarToggle"
+          type="button"
+          class="min-h-[34px] px-2.5 rounded-lg bg-slate-950/80 border border-cyan-400/45 font-mono-tech text-[9px] font-bold text-cyan-300 backdrop-blur-sm active:scale-95 transition"
+        >
+          360° LiDAR
+        </button>
+        <button
+          id="btnFlairSpin"
+          type="button"
+          class="min-h-[36px] px-2.5 rounded-lg bg-gradient-to-r from-fuchsia-600/80 to-indigo-600/80 border border-fuchsia-300/60 font-display text-[9px] font-bold text-white shadow-lg shadow-fuchsia-500/25 active:scale-95 transition"
+        >
+          ✨ FLAIR 360°
+        </button>
+      </div>
+
+      <!-- Bottom LinkSoul Dialogue & Vessel Status Pill -->
+      <div class="absolute bottom-2 left-2 right-2 flex flex-col gap-1 pointer-events-none z-10">
+        <div class="px-2.5 py-1 rounded-full bg-slate-950/85 border border-cyan-400/35 backdrop-blur-md flex items-center gap-2">
+          <span class="font-display text-[8px] font-bold px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 shrink-0">
+            LINKSOUL
+          </span>
+          <span id="linkSoulSpeech" class="text-[10.5px] font-medium text-slate-100 truncate">
+            "Miami Orbit Sky-Lounge active. Ready for precision mixology."
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 4. ERGONOMIC 4-STEP BOTTOM THUMB-ZONE DECK ================= -->
+    <section class="shrink-0 px-2.5 flex flex-col gap-1.5 z-20">
+      <!-- 4-Step Workflow Tabs -->
+      <div class="grid grid-cols-4 gap-1 bg-slate-900/95 p-1 rounded-2xl border border-slate-800">
+        <button
+          type="button"
+          data-step="1"
+          class="step-tab min-h-[42px] rounded-xl bg-cyan-500 text-slate-950 font-display text-[10px] font-black flex flex-col items-center justify-center leading-tight transition"
+        >
+          <span>1. GLASS</span>
+          <span id="tabSub1" class="font-mono-tech text-[8.5px] font-bold opacity-85">Highball</span>
+        </button>
+        <button
+          type="button"
+          data-step="2"
+          class="step-tab min-h-[42px] rounded-xl text-slate-400 font-display text-[10px] font-bold flex flex-col items-center justify-center leading-tight transition"
+        >
+          <span>2. POUR</span>
+          <span id="tabSub2" class="font-mono-tech text-[8.5px]">0 ml</span>
+        </button>
+        <button
+          type="button"
+          data-step="3"
+          class="step-tab min-h-[42px] rounded-xl text-slate-400 font-display text-[10px] font-bold flex flex-col items-center justify-center leading-tight transition"
+        >
+          <span>3. MIX</span>
+          <span id="tabSub3" class="font-mono-tech text-[8.5px]">0%</span>
+        </button>
+        <button
+          type="button"
+          data-step="4"
+          class="step-tab min-h-[42px] rounded-xl text-slate-400 font-display text-[10px] font-bold flex flex-col items-center justify-center leading-tight transition"
+        >
+          <span>4. SERVE</span>
+          <span id="tabSub4" class="font-mono-tech text-[8.5px]">Ready</span>
+        </button>
+      </div>
+
+      <!-- STEP 1: GLASSWARE SELECTION -->
+      <div id="stepPanel1" class="step-panel flex flex-col gap-1.5">
+        <div class="grid grid-cols-2 gap-1.5">
+          <button
+            type="button"
+            data-glass="Highball"
+            class="glass-btn min-h-[48px] px-3 py-1.5 rounded-xl bg-cyan-500/15 border-2 border-cyan-400 flex items-center justify-between active:scale-95 transition"
+          >
+            <div class="text-left">
+              <div class="text-xs font-extrabold text-white">🍹 Highball</div>
+              <div class="font-mono-tech text-[9.5px] text-cyan-300">12.8 N · 330 ml</div>
+            </div>
+            <span class="font-mono-tech text-[9px] text-slate-400">FIZZ</span>
+          </button>
+
+          <button
+            type="button"
+            data-glass="Rocks"
+            class="glass-btn min-h-[48px] px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700/80 flex items-center justify-between active:scale-95 transition"
+          >
+            <div class="text-left">
+              <div class="text-xs font-extrabold text-white">🥃 Rocks</div>
+              <div class="font-mono-tech text-[9.5px] text-slate-400">14.2 N · 240 ml</div>
+            </div>
+            <span class="font-mono-tech text-[9px] text-slate-400">NEAT</span>
+          </button>
+
+          <button
+            type="button"
+            data-glass="Coupe"
+            class="glass-btn min-h-[48px] px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700/80 flex items-center justify-between active:scale-95 transition"
+          >
+            <div class="text-left">
+              <div class="text-xs font-extrabold text-white">🍸 Coupe</div>
+              <div class="font-mono-tech text-[9.5px] text-slate-400">8.1 N · 180 ml</div>
+            </div>
+            <span class="font-mono-tech text-[9px] text-slate-400">SOUR</span>
+          </button>
+
+          <button
+            type="button"
+            data-glass="Martini"
+            class="glass-btn min-h-[48px] px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700/80 flex items-center justify-between active:scale-95 transition"
+          >
+            <div class="text-left">
+              <div class="text-xs font-extrabold text-white">🥂 Martini</div>
+              <div class="font-mono-tech text-[9.5px] text-slate-400">7.9 N · 175 ml</div>
+            </div>
+            <span class="font-mono-tech text-[9px] text-slate-400">UP</span>
+          </button>
+        </div>
+
+        <button
+          id="btnToStep2"
+          type="button"
+          class="min-h-[46px] w-full rounded-xl bg-gradient-to-r from-cyan-400 to-sky-500 text-slate-950 font-display text-xs font-black tracking-wider active:scale-[0.98] transition shadow-lg shadow-cyan-500/20"
+        >
+          LOCK VESSEL &amp; POUR →
+        </button>
+      </div>
+
+      <!-- STEP 2: TAP / PRESS-AND-HOLD POURING + CRYO ICE -->
+      <div id="stepPanel2" class="step-panel hidden flex-col gap-1.5">
+        <!-- Segmented Volume Progress Bar -->
+        <div class="px-2.5 py-1 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between gap-2">
+          <span class="font-mono-tech text-[9.5px] text-cyan-300 shrink-0">TAP +15ml / HOLD</span>
+          <div id="volumeSegments" class="flex-1 h-2 rounded-full bg-slate-800 overflow-hidden flex"></div>
+          <span id="volumeReadout" class="font-mono-tech text-[10px] font-bold text-white shrink-0">
+            0 ml
+          </span>
+        </div>
+
+        <!-- 3x3 Ingredient + Ice Pad Grid (>=46px touch targets) -->
+        <div id="ingredientGrid" class="grid grid-cols-3 gap-1.5">
+          <!-- Populated dynamically -->
+        </div>
+
+        <button
+          id="btnToStep3"
+          type="button"
+          class="min-h-[46px] w-full rounded-xl bg-gradient-to-r from-cyan-400 to-sky-500 text-slate-950 font-display text-xs font-black tracking-wider active:scale-[0.98] transition"
+        >
+          ENGAGE KINETIC MIX →
+        </button>
+      </div>
+
+      <!-- STEP 3: KINETIC MIXING (SHAKE BOSTON TIN / BAR-SPOON STIR) -->
+      <div id="stepPanel3" class="step-panel hidden flex-col gap-1.5">
+        <div class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800">
+          <div class="flex justify-between font-mono-tech text-[10px] mb-1">
+            <span class="text-cyan-300 font-bold">AERATION &amp; CRYO CHILL</span>
+            <span id="chillMeterLabel" class="text-emerald-300 font-bold">0% · 21.0°C</span>
+          </div>
+          <div class="relative w-full h-2.5 rounded-full bg-slate-800 overflow-hidden">
+            <div
+              class="absolute top-0 bottom-0 bg-emerald-400/25 border-x border-emerald-400"
+              style="left: 72%; width: 28%;"
+            ></div>
+            <div
+              id="chillMeterFill"
+              class="h-full bg-gradient-to-r from-cyan-400 via-sky-400 to-emerald-400 transition-all duration-75"
+              style="width: 0%;"
+            ></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-1.5">
+          <button
+            id="btnShakeTin"
+            type="button"
+            class="relative min-h-[64px] rounded-xl bg-gradient-to-br from-slate-900 to-cyan-950/70 border-2 border-cyan-400/70 p-2 flex flex-col items-center justify-center active:scale-95 transition overflow-hidden"
+          >
+            <span class="absolute w-16 h-16 rounded-full border border-cyan-400/35 shake-pulse-ring pointer-events-none"></span>
+            <span class="text-xs font-extrabold text-white">📳 SHAKE TIN</span>
+            <span class="font-mono-tech text-[9px] text-cyan-300">Hold or Rapid-Tap</span>
+          </button>
+
+          <button
+            id="btnStirSpoon"
+            type="button"
+            class="min-h-[64px] rounded-xl bg-gradient-to-br from-slate-900 to-indigo-950/70 border border-indigo-400/60 p-2 flex flex-col items-center justify-center active:scale-95 transition"
+          >
+            <span class="text-xs font-extrabold text-white">🥄 STIR SPOON</span>
+            <span class="font-mono-tech text-[9px] text-indigo-300">Laminar Orbital Chill</span>
+          </button>
+        </div>
+
+        <button
+          id="btnToStep4"
+          type="button"
+          class="min-h-[46px] w-full rounded-xl bg-gradient-to-r from-cyan-400 to-sky-500 text-slate-950 font-display text-xs font-black tracking-wider active:scale-[0.98] transition"
+        >
+          GARNISH &amp; SERVE →
+        </button>
+      </div>
+
+      <!-- STEP 4: GARNISH & SPOTLIGHT SERVE -->
+      <div id="stepPanel4" class="step-panel hidden flex-col gap-1.5">
+        <div class="grid grid-cols-3 gap-1.5">
+          <button
+            type="button"
+            data-garnish="Lime Wheel"
+            class="garnish-btn min-h-[46px] rounded-xl bg-slate-900 border border-slate-700/80 text-xs font-bold text-white active:scale-95 transition"
+          >
+            🍋‍🟩 Lime
+          </button>
+          <button
+            type="button"
+            data-garnish="Mint Sprig"
+            class="garnish-btn min-h-[46px] rounded-xl bg-slate-900 border border-slate-700/80 text-xs font-bold text-white active:scale-95 transition"
+          >
+            🌿 Mint
+          </button>
+          <button
+            type="button"
+            data-garnish="Orange Peel"
+            class="garnish-btn min-h-[46px] rounded-xl bg-slate-900 border border-slate-700/80 text-xs font-bold text-white active:scale-95 transition"
+          >
+            🍊 Orange
+          </button>
+          <button
+            type="button"
+            data-garnish="Cherry"
+            class="garnish-btn min-h-[46px] rounded-xl bg-slate-900 border border-slate-700/80 text-xs font-bold text-white active:scale-95 transition"
+          >
+            🍒 Cherry
+          </button>
+          <button
+            type="button"
+            data-garnish="Gold Flake"
+            class="garnish-btn min-h-[46px] rounded-xl bg-slate-900 border border-slate-700/80 text-xs font-bold text-white active:scale-95 transition"
+          >
+            ✨ Gold Flake
+          </button>
+          <button
+            id="btnDumpGlass"
+            type="button"
+            class="min-h-[46px] rounded-xl bg-rose-500/15 border border-rose-500/45 text-xs font-extrabold text-rose-300 active:scale-95 transition"
+          >
+            🗑️ Rinse
+          </button>
+        </div>
+
+        <button
+          id="btnServePatron"
+          type="button"
+          class="min-h-[50px] w-full rounded-xl bg-gradient-to-r from-emerald-400 via-teal-400 to-cyan-400 text-slate-950 font-display text-sm font-black tracking-wider active:scale-[0.98] transition shadow-lg shadow-emerald-500/30"
+        >
+          SERVE TO PATRON →
+        </button>
+      </div>
+    </section>
+
+    <!-- ================= OVERLAY 1: MIAMI ORBIT SKY-LOUNGE BOOT SEQUENCE ================= -->
+    <div
+      id="bootOverlay"
+      class="absolute inset-0 z-50 bg-slate-950/92 backdrop-blur-xl flex flex-col justify-between p-5 holo-scanlines"
+      style="padding-top: calc(var(--safe-top) + 20px); padding-bottom: calc(var(--safe-bottom) + 20px);"
+    >
+      <div class="flex items-center justify-between">
+        <span class="font-mono-tech text-[10px] tracking-widest text-cyan-400">
+          AGIBOT // EMBODIED-OS v4.3
+        </span>
+        <span class="px-2 py-0.5 rounded bg-fuchsia-500/20 border border-fuchsia-400/40 font-mono-tech text-[10px] text-fuchsia-300">
+          ORBITAL DECK 07
+        </span>
+      </div>
+
+      <div class="my-auto flex flex-col gap-4">
+        <div>
+          <div class="font-display text-xs font-bold tracking-[0.25em] text-fuchsia-400">
+            MIAMI ORBIT SKY-LOUNGE
+          </div>
+          <h2 class="font-display text-3xl font-black tracking-tight text-white mt-1 leading-none">
+            AGIBOT <span class="text-cyan-400">A3 ULTRA</span>
+          </h2>
+          <p class="text-xs text-slate-300 mt-2 leading-relaxed">
+            174 cm Full-Size Autonomous Mixologist · Dual 7-DoF Force Arms · 20-DoF Tactile OmniHands
+          </p>
+        </div>
+
+        <!-- Boot Diagnostics Panel -->
+        <div class="rounded-2xl bg-slate-900/90 border border-cyan-500/30 p-3.5 space-y-2 font-mono-tech text-[11px]">
+          <div class="flex justify-between">
+            <span class="text-slate-400">NVIDIA THOR 700 TOPS</span>
+            <span class="text-emerald-400 font-bold">[ONLINE]</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-400">EMBODIED-AI RGB-D + 360° LiDAR</span>
+            <span class="text-emerald-400 font-bold">[LOCKED]</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-400">DUAL 1152 Wh HOT-SWAP PACKS</span>
+            <span class="text-cyan-300 font-bold">[100% READY]</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-400">SYNTHWAVE LOUNGE AUDIO ENGINE</span>
+            <span class="text-amber-300 font-bold">[AWAITING INIT]</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <button
+          id="btnInitializeShift"
+          type="button"
+          class="min-h-[56px] w-full rounded-2xl bg-gradient-to-r from-cyan-400 via-sky-400 to-fuchsia-400 text-slate-950 font-display text-base font-black tracking-wider shadow-[0_0_30px_rgba(34,211,238,0.45)] active:scale-[0.98] transition"
+        >
+          ▶ INITIALIZE SHIFT
+        </button>
+        <div class="text-center font-mono-tech text-[10px] text-slate-400">
+          Unlocks Synthwave Lounge Soundtrack &amp; Tactile Foley
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= OVERLAY 2: S / A / B / C RANK SLAM SCORECARD ================= -->
+    <div
+      id="rankSlamOverlay"
+      class="hidden absolute inset-0 z-40 bg-slate-950/82 backdrop-blur-md flex items-center justify-center p-4"
+    >
+      <div
+        class="w-full rounded-3xl bg-slate-900/95 border-2 border-cyan-400/50 p-5 shadow-2xl flex flex-col gap-3.5 animate-modal-in"
+      >
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="font-mono-tech text-[10px] tracking-wider text-cyan-400 uppercase">
+              DELIVERY EVALUATION
+            </div>
+            <h3 id="slamDrinkName" class="text-lg font-extrabold text-white mt-0.5">
+              Neon Miami Mojito
+            </h3>
+          </div>
+
+          <!-- Slamming Letter Grade Stamp -->
+          <div
+            id="slamGradeStamp"
+            class="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-300 via-yellow-400 to-amber-500 text-slate-950 font-display text-4xl font-black flex items-center justify-center shadow-[0_0_25px_rgba(251,191,36,0.65)] animate-rank-slam"
+          >
+            S
+          </div>
+        </div>
+
+        <p
+          id="slamPatronQuote"
+          class="text-xs text-slate-200 bg-slate-950/80 border border-slate-800 rounded-xl p-3 italic"
+        >
+          "Sub-millimeter pour precision and velvet frost! Best drink in low-Earth orbit."
+        </p>
+
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="p-2 rounded-xl bg-slate-950 border border-slate-800">
+            <div class="text-[9.5px] text-slate-400">Precision</div>
+            <div id="slamAccuracy" class="font-mono-tech text-sm font-extrabold text-cyan-300 mt-0.5">
+              98%
+            </div>
+          </div>
+          <div class="p-2 rounded-xl bg-slate-950 border border-slate-800">
+            <div class="text-[9.5px] text-slate-400">Overdrive</div>
+            <div id="slamMultiplier" class="font-mono-tech text-sm font-extrabold text-fuchsia-300 mt-0.5">
+              x1.5
+            </div>
+          </div>
+          <div class="p-2 rounded-xl bg-slate-950 border border-slate-800">
+            <div class="text-[9.5px] text-slate-400">Credits</div>
+            <div id="slamCredits" class="font-mono-tech text-sm font-extrabold text-emerald-300 mt-0.5">
+              +$28
+            </div>
+          </div>
+        </div>
+
+        <button
+          id="btnNextOrder"
+          type="button"
+          class="min-h-[50px] w-full rounded-2xl bg-gradient-to-r from-cyan-400 to-emerald-400 text-slate-950 font-display text-xs font-black tracking-wider active:scale-95 transition"
+        >
+          NEXT VIP ORDER →
+        </button>
+      </div>
+    </div>
+
+    <!-- ================= OVERLAY 3: 10-SECOND DUAL 1152Wh BATTERY HOT-SWAP ================= -->
+    <div
+      id="batterySwapOverlay"
+      class="hidden absolute inset-0 z-50 bg-slate-950/88 backdrop-blur-md flex items-center justify-center p-4"
+    >
+      <div
+        class="w-full rounded-3xl bg-slate-900 border-2 border-amber-400/65 p-5 shadow-2xl flex flex-col gap-3.5 animate-modal-in"
+      >
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="font-mono-tech text-[10px] font-bold text-amber-400 uppercase">
+              DUAL 1152 Wh HOT-SWAP PROTOCOL
+            </div>
+            <h3 class="text-base font-extrabold text-white">Zero-Downtime Power Swap</h3>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="swapTimerDisplay" class="font-display text-lg font-black text-amber-300">
+              10.0s
+            </span>
+            <button
+              id="btnCloseSwapModal"
+              type="button"
+              class="w-9 h-9 rounded-xl bg-slate-800 text-slate-300 font-bold"
+            >
+              ✕
+            </button>
+          </div>
+        </div>
+
+        <p class="text-xs text-slate-300 leading-relaxed">
+          Pack B sustains 51-DoF torque while you hot-swap Pack A in 3 tactile steps:
+        </p>
+
+        <div class="flex flex-col gap-2">
+          <button
+            id="btnSwap1"
+            type="button"
+            class="min-h-[48px] w-full rounded-xl bg-amber-500 text-slate-950 font-display text-xs font-black tracking-wide active:scale-95 transition"
+          >
+            1. UNLATCH DEPLETED PACK A
+          </button>
+          <button
+            id="btnSwap2"
+            type="button"
+            disabled
+            class="min-h-[48px] w-full rounded-xl bg-slate-800 text-slate-500 font-display text-xs font-black tracking-wide transition"
+          >
+            2. INSERT CHARGED 1152 Wh MODULE
+          </button>
+          <button
+            id="btnSwap3"
+            type="button"
+            disabled
+            class="min-h-[48px] w-full rounded-xl bg-slate-800 text-slate-500 font-display text-xs font-black tracking-wide transition"
+          >
+            3. LOCK BUS &amp; VERIFY VOLTAGE
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= OVERLAY 4: AGIBOT A3 ULTRA ARCHITECTURE SPECS ================= -->
+    <div
+      id="specsOverlay"
+      class="hidden absolute inset-0 z-50 bg-slate-950/88 backdrop-blur-md flex items-center justify-center p-4"
+    >
+      <div
+        class="w-full max-h-[84dvh] rounded-3xl bg-slate-900 border border-cyan-500/40 p-4 shadow-2xl flex flex-col gap-3 animate-modal-in"
+      >
+        <div class="flex items-center justify-between shrink-0">
+          <div>
+            <div class="font-mono-tech text-[10px] text-cyan-400">EMBODIED HUMANOID SPEC SHEET</div>
+            <h3 class="font-display text-base font-black text-white">AGIBOT A3 ULTRA</h3>
+          </div>
+          <button
+            id="btnCloseSpecs"
+            type="button"
+            class="min-w-[44px] min-h-[44px] rounded-xl bg-slate-800 text-white font-bold"
+          >
+            ✕
+          </button>
+        </div>
+
+        <div class="overflow-y-auto thin-scroll space-y-2 text-xs pr-1">
+          <div class="grid grid-cols-2 gap-2">
+            <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800">
+              <div class="text-[10px] text-slate-400">Chassis &amp; Mass</div>
+              <div class="font-mono-tech font-bold text-white mt-0.5">174 cm · 60 kg</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800">
+              <div class="text-[10px] text-slate-400">Total Articulation</div>
+              <div class="font-mono-tech font-bold text-cyan-300 mt-0.5">51 DoF Active</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800">
+              <div class="text-[10px] text-slate-400">AI Compute</div>
+              <div class="font-mono-tech font-bold text-emerald-300 mt-0.5">700 TOPS Thor</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800">
+              <div class="text-[10px] text-slate-400">Power Packs</div>
+              <div class="font-mono-tech font-bold text-amber-300 mt-0.5">Dual 1152 Wh</div>
+            </div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
+            <div class="font-bold text-cyan-300">Dual 7-DoF Arms &amp; 20-DoF Tactile OmniHands</div>
+            <p class="text-slate-300 leading-relaxed">
+              Force-controlled 7-DoF manipulators paired with 20-DoF tactile OmniHands sense micro-forces from fragile crystal coupe stems (`7.9 N`) up to heavy Boston shaker tins.
+            </p>
+          </div>
+
+          <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
+            <div class="font-bold text-cyan-300">EmbodiedAI RGB-D + 360° All-Domain LiDAR</div>
+            <p class="text-slate-300 leading-relaxed">
+              Chest-mounted RGB-D depth sensor (`87° H × 58° V`) and collar `360° LiDAR` track liquid meniscus height, ice density, and bar-rail trajectory in real time.
+            </p>
+          </div>
+
+          <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
+            <div class="font-bold text-cyan-300">LinkSoul &amp; LinkCraft Software Stack</div>
+            <p class="text-slate-300 leading-relaxed">
+              LinkSoul drives the curved OLED expression visor and conversational voice synthesis, while LinkCraft coordinates high-speed 360° bottle flair kinematics.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * AGIBOT A3 ULTRA — CINEMATIC VIDEO-GAME BARTENDER SIMULATION
+     * Single-file iPhone-first Web App featuring:
+     * 1. Procedural Miami Synthwave Lounge Soundtrack + Web Audio Foley
+     * 2. Spring-Damped Virtual Camera Director (Macro Pour Zoom, Shake-Cam,
+     *    Bullet-Time 360° Flair, and Spotlight Serve Showcase)
+     * 3. 60fps HTML5 Canvas Particle Engine (Neon Bokeh, Splash Droplets,
+     *    Cryo-Chill Mist, Golden S-Rank Sparks)
+     * 4. VIP Patrons, Overdrive Combos (x1.0–x3.0), S/A/B/C Rank Slam,
+     *    4-Step Thumb Controls & 10s Dual 1152 Wh Hot-Swap
+     * ============================================================================
+     */
+
+    // ----------------------------------------------------------------------------
+    // 1. PROCEDURAL SYNTHWAVE LOUNGE & WEB AUDIO FOLEY ENGINE
+    // ----------------------------------------------------------------------------
+    class MiamiSynthAudioEngine {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+        this.musicRunning = false;
+        this.stepIdx = 0;
+        this.musicTimer = null;
+      }
+
+      unlock() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+      }
+
+      startSynthwaveLounge() {
+        this.unlock();
+        if (!this.ctx || this.musicRunning) return;
+        this.musicRunning = true;
+
+        // 108 BPM sixteenth-note groove (~138ms per 16th note)
+        const bassSeq = [
+          110.0, 110.0, 220.0, 110.0, 110.0, 110.0, 164.81, 196.0, // A minor
+          87.31, 87.31, 174.61, 87.31, 87.31, 87.31, 130.81, 146.83, // F major
+          130.81, 130.81, 261.63, 130.81, 130.81, 130.81, 196.0, 220.0, // C major
+          98.0, 98.0, 196.0, 98.0, 98.0, 98.0, 146.83, 164.81, // G major
+        ];
+
+        const padChords = [
+          [220.0, 261.63, 329.63, 392.0], // Am7
+          [174.61, 220.0, 261.63, 329.63], // Fmaj7
+          [261.63, 329.63, 392.0, 493.88], // Cmaj7
+          [196.0, 246.94, 293.66, 329.63], // G6
+        ];
+
+        this.musicTimer = setInterval(() => {
+          if (this.muted || !this.ctx || this.ctx.state !== 'running') return;
+          const now = this.ctx.currentTime;
+          const step = this.stepIdx % 32;
+
+          // Analog Synth Bass Pulse
+          const bassFreq = bassSeq[step];
+          const bassOsc = this.ctx.createOscillator();
+          const bassFilter = this.ctx.createBiquadFilter();
+          const bassGain = this.ctx.createGain();
+          bassOsc.type = 'sawtooth';
+          bassOsc.frequency.setValueAtTime(bassFreq, now);
+          bassFilter.type = 'lowpass';
+          bassFilter.frequency.setValueAtTime(340, now);
+          bassFilter.frequency.exponentialRampToValueAtTime(140, now + 0.12);
+
+          bassGain.gain.setValueAtTime(0.001, now);
+          bassGain.gain.linearRampToValueAtTime(0.032, now + 0.015);
+          bassGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.13);
+
+          bassOsc.connect(bassFilter);
+          bassFilter.connect(bassGain);
+          bassGain.connect(this.ctx.destination);
+          bassOsc.start(now);
+          bassOsc.stop(now + 0.14);
+
+          // Lush Synthwave Pad Chord on bar downbeats (every 8 steps)
+          if (step % 8 === 0) {
+            const chord = padChords[Math.floor(step / 8) % padChords.length];
+            chord.forEach((freq) => {
+              const osc = this.ctx.createOscillator();
+              const gain = this.ctx.createGain();
+              osc.type = 'triangle';
+              osc.frequency.setValueAtTime(freq, now);
+              gain.gain.setValueAtTime(0.001, now);
+              gain.gain.linearRampToValueAtTime(0.014, now + 0.18);
+              gain.gain.exponentialRampToValueAtTime(0.0005, now + 1.05);
+              osc.connect(gain);
+              gain.connect(this.ctx.destination);
+              osc.start(now);
+              osc.stop(now + 1.08);
+            });
+          }
+
+          // Subtle Electronic Hi-Hat on off-beats
+          if (step % 2 === 1) {
+            this.playHatTick(now, step % 4 === 2 ? 0.012 : 0.006);
+          }
+
+          this.stepIdx += 1;
+        }, 138);
+      }
+
+      playHatTick(now, vol) {
+        if (!this.ctx) return;
+        const len = Math.floor(this.ctx.sampleRate * 0.025);
+        const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+        const src = this.ctx.createBufferSource();
+        src.buffer = buf;
+        const hp = this.ctx.createBiquadFilter();
+        hp.type = 'highpass';
+        hp.frequency.value = 6500;
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.0005, now + 0.025);
+        src.connect(hp);
+        hp.connect(gain);
+        gain.connect(this.ctx.destination);
+        src.start(now);
+      }
+
+      toggleMute() {
+        this.muted = !this.muted;
+        return this.muted;
+      }
+
+      playBootPowerUp() {
+        if (this.muted) return;
+        this.unlock();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const freqs = [220, 329.63, 440, 659.25, 880];
+        freqs.forEach((f, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(f * 0.85, now + idx * 0.06);
+          osc.frequency.exponentialRampToValueAtTime(f, now + idx * 0.06 + 0.25);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.06);
+          gain.gain.linearRampToValueAtTime(0.065, now + idx * 0.06 + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + idx * 0.06 + 0.45);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + idx * 0.06);
+          osc.stop(now + idx * 0.06 + 0.48);
+        });
+      }
+
+      playPourPulse(fillRatio = 0.2) {
+        if (this.muted) return;
+        this.unlock();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const len = Math.floor(this.ctx.sampleRate * 0.14);
+        const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+
+        const src = this.ctx.createBufferSource();
+        src.buffer = buf;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.Q.value = 3.8;
+        filter.frequency.setValueAtTime(480 + fillRatio * 820, now);
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.09, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+        src.start(now);
+      }
+
+      playIceClink() {
+        if (this.muted) return;
+        this.unlock();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        [2100, 3250].forEach((freq, i) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + i * 0.025);
+          gain.gain.setValueAtTime(0.065, now + i * 0.025);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.16);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + i * 0.025);
+          osc.stop(now + 0.18);
+        });
+      }
+
+      playShakerBurst() {
+        if (this.muted) return;
+        this.unlock();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const len = Math.floor(this.ctx.sampleRate * 0.09);
+        const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.42));
+        }
+        const src = this.ctx.createBufferSource();
+        src.buffer = buf;
+        const hp = this.ctx.createBiquadFilter();
+        hp.type = 'highpass';
+        hp.frequency.value = 1900;
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.13, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+        src.connect(hp);
+        hp.connect(gain);
+        gain.connect(this.ctx.destination);
+        src.start(now);
+      }
+
+      playBulletTimeFlair() {
+        if (this.muted) return;
+        this.unlock();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(110, now + 0.45);
+        osc.frequency.exponentialRampToValueAtTime(780, now + 0.95);
+        gain.gain.setValueAtTime(0.07, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 1.0);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 1.02);
+      }
+
+      playRankSlam(grade) {
+        if (this.muted) return;
+        this.unlock();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+
+        // Heavy Arcade Sub Impact
+        const sub = this.ctx.createOscillator();
+        const subGain = this.ctx.createGain();
+        sub.type = 'sine';
+        sub.frequency.setValueAtTime(135, now);
+        sub.frequency.exponentialRampToValueAtTime(36, now + 0.35);
+        subGain.gain.setValueAtTime(0.22, now);
+        subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+        sub.connect(subGain);
+        subGain.connect(this.ctx.destination);
+        sub.start(now);
+        sub.stop(now + 0.4);
+
+        // Victory Fanfare Chord
+        const chord =
+          grade === 'S'
+            ? [523.25, 659.25, 783.99, 1046.5, 1318.5]
+            : grade === 'A'
+            ? [440, 554.37, 659.25, 880]
+            : [392, 493.88, 587.33];
+
+        chord.forEach((f, i) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(f, now + i * 0.055);
+          gain.gain.setValueAtTime(0.001, now + i * 0.055);
+          gain.gain.linearRampToValueAtTime(0.075, now + i * 0.055 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + i * 0.055 + 0.42);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + i * 0.055);
+          osc.stop(now + i * 0.055 + 0.44);
+        });
+      }
+
+      playUiClick(freq = 560) {
+        if (this.muted) return;
+        this.unlock();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.045, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.07);
+      }
+    }
+
+    const audio = new MiamiSynthAudioEngine();
+
+    // ----------------------------------------------------------------------------
+    // 2. GAME DATA: INGREDIENTS, GLASSES, VIP PATRONS & SIGNATURE RECIPES
+    // ----------------------------------------------------------------------------
+    const INGREDIENTS = [
+      { id: 'Rum', label: '🥥 Rum', color: '#bae6fd', rgb: [186, 230, 253] },
+      { id: 'Gin', label: '🌿 Gin', color: '#6ee7b7', rgb: [110, 231, 183] },
+      { id: 'Bourbon', label: '🥃 Bourbon', color: '#f59e0b', rgb: [245, 158, 11] },
+      { id: 'Vodka', label: '❄️ Vodka', color: '#e0f2fe', rgb: [224, 242, 254] },
+      { id: 'Lime', label: '🍋‍🟩 Lime', color: '#a3e635', rgb: [163, 230, 53] },
+      { id: 'Agave', label: '🍯 Agave', color: '#fde047', rgb: [253, 224, 71] },
+      { id: 'Vermouth', label: '🍷 Vermouth', color: '#fb7185', rgb: [251, 113, 133] },
+      { id: 'Soda', label: '🫧 Soda', color: '#38bdf8', rgb: [56, 189, 248] },
+      { id: 'Ice', label: '🧊 Cryo Ice', color: '#e0f2fe', rgb: [224, 242, 254], isIce: true },
+    ];
+
+    const GLASS_SPECS = {
+      Highball: { grip: '12.8 N', maxMl: 210 },
+      Rocks: { grip: '14.2 N', maxMl: 165 },
+      Coupe: { grip: '8.1 N', maxMl: 150 },
+      Martini: { grip: '7.9 N', maxMl: 150 },
+    };
+
+    const GARNISH_EMOJIS = {
+      'Lime Wheel': '🍋‍🟩',
+      'Mint Sprig': '🌿',
+      'Orange Peel': '🍊',
+      Cherry: '🍒',
+      'Gold Flake': '✨',
+    };
+
+    const VIP_ORDERS = [
+      {
+        vip: 'Vespera Lin · Orbital DJ',
+        drink: 'Neon Miami Mojito',
+        glass: 'Highball',
+        ingredients: { Rum: 45, Lime: 30, Agave: 15, Soda: 60 },
+        ice: true,
+        method: 'Stir',
+        garnish: 'Mint Sprig',
+      },
+      {
+        vip: 'Cmdr. Reyes · Spaceport Dir.',
+        drink: 'Quantum Old Fashioned',
+        glass: 'Rocks',
+        ingredients: { Bourbon: 60, Agave: 15, Vermouth: 15 },
+        ice: true,
+        method: 'Stir',
+        garnish: 'Orange Peel',
+      },
+      {
+        vip: 'Kaito Vance · Cyber-Sommelier',
+        drink: 'Orbital Gimlet',
+        glass: 'Coupe',
+        ingredients: { Gin: 60, Lime: 30, Agave: 15 },
+        ice: false,
+        method: 'Shake',
+        garnish: 'Lime Wheel',
+      },
+      {
+        vip: 'Nova Sterling · Holo-Architect',
+        drink: 'Starlight Manhattan',
+        glass: 'Martini',
+        ingredients: { Bourbon: 60, Vermouth: 30 },
+        ice: false,
+        method: 'Stir',
+        garnish: 'Cherry',
+      },
+      {
+        vip: 'Dr. Aris Thorne · Neural Lead',
+        drink: 'Zero-G Citrus Spritz',
+        glass: 'Highball',
+        ingredients: { Vodka: 45, Lime: 30, Soda: 60 },
+        ice: true,
+        method: 'Shake',
+        garnish: 'Gold Flake',
+      },
+    ];
+
+    // ----------------------------------------------------------------------------
+    // 3. APPLICATION & CINEMATIC CAMERA STATE
+    // ----------------------------------------------------------------------------
+    const state = {
+      booted: false,
+      freeMix: false,
+      step: 1,
+      orderIdx: 0,
+      credits: 0,
+      comboStreak: 0,
+      multiplier: 1.0,
+      orderTimeLeft: 60,
+      battery: 100,
+      lidarActive: true,
+
+      // Drink state
+      glass: 'Highball',
+      pours: {},
+      hasIce: false,
+      mixProgress: 0,
+      mixMethod: null,
+      garnish: null,
+      flairBonus: false,
+      tempC: 21.0,
+
+      // Active Hold Flags
+      holdingIng: null,
+      lastHoldTick: 0,
+      holdingMixMethod: null,
+      lastMixTick: 0,
+
+      // Hot-Swap Mini-Game
+      swapActive: false,
+      swapCountdown: 10.0,
+      swapTimerId: null,
+
+      // Cinematic Camera Director Rig
+      cam: {
+        zoom: 1.0,
+        targetZoom: 1.0,
+        panX: 0,
+        targetPanX: 0,
+        panY: 0,
+        targetPanY: 0,
+        tilt: 0,
+        targetTilt: 0,
+        shakeAmp: 0,
+        letterbox: 0,
+        targetLetterbox: 0,
+        modeLabel: 'ORBIT WIDE',
+      },
+
+      // Animation & 60fps Particle Pools
+      anim: {
+        time: 0,
+        blinkTimer: 2.2,
+        isBlinking: false,
+        expression: 'focused', // 'focused' | 'happy' | 'flair' | 'overdrive'
+        exprTimer: 0,
+        speechTimer: 3.0,
+        flairTimer: 0,
+        serveProgress: 0,
+        bokeh: [],
+        droplets: [],
+        mist: [],
+        sparks: [],
+      },
+    };
+
+    // ----------------------------------------------------------------------------
+    // 4. DOM REFERENCES
+    // ----------------------------------------------------------------------------
+    const $ = (id) => document.getElementById(id);
+
+    const dom = {
+      canvas: $('gameCanvas'),
+      stageViewport: $('stageViewport'),
+      bootOverlay: $('bootOverlay'),
+      btnInitializeShift: $('btnInitializeShift'),
+      btnOpenSpecs: $('btnOpenSpecs'),
+      specsOverlay: $('specsOverlay'),
+      btnCloseSpecs: $('btnCloseSpecs'),
+      overdrivePill: $('overdrivePill'),
+      hudMultiplier: $('hudMultiplier'),
+      hudTips: $('hudTips'),
+      btnBattery: $('btnBattery'),
+      battCellA: $('battCellA'),
+      battCellB: $('battCellB'),
+      hudBatteryText: $('hudBatteryText'),
+      btnAudioToggle: $('btnAudioToggle'),
+      iconAudioOn: $('iconAudioOn'),
+      iconAudioOff: $('iconAudioOff'),
+
+      vipBadge: $('vipBadge'),
+      vipName: $('vipName'),
+      orderTitle: $('orderTitle'),
+      orderGlassPill: $('orderGlassPill'),
+      btnModeSwitch: $('btnModeSwitch'),
+      orderTimerText: $('orderTimerText'),
+      recipeChipsRow: $('recipeChipsRow'),
+      orderCountdownBar: $('orderCountdownBar'),
+
+      camAngleLabel: $('camAngleLabel'),
+      teleGrip: $('teleGrip'),
+      teleTemp: $('teleTemp'),
+      btnLidarToggle: $('btnLidarToggle'),
+      btnFlairSpin: $('btnFlairSpin'),
+      linkSoulSpeech: $('linkSoulSpeech'),
+
+      stepTabs: document.querySelectorAll('.step-tab'),
+      tabSub1: $('tabSub1'),
+      tabSub2: $('tabSub2'),
+      tabSub3: $('tabSub3'),
+      tabSub4: $('tabSub4'),
+      stepPanels: [$('stepPanel1'), $('stepPanel2'), $('stepPanel3'), $('stepPanel4')],
+
+      glassBtns: document.querySelectorAll('.glass-btn'),
+      btnToStep2: $('btnToStep2'),
+      volumeSegments: $('volumeSegments'),
+      volumeReadout: $('volumeReadout'),
+      ingredientGrid: $('ingredientGrid'),
+      btnToStep3: $('btnToStep3'),
+      chillMeterLabel: $('chillMeterLabel'),
+      chillMeterFill: $('chillMeterFill'),
+      btnShakeTin: $('btnShakeTin'),
+      btnStirSpoon: $('btnStirSpoon'),
+      btnToStep4: $('btnToStep4'),
+      garnishBtns: document.querySelectorAll('.garnish-btn'),
+      btnDumpGlass: $('btnDumpGlass'),
+      btnServePatron: $('btnServePatron'),
+
+      rankSlamOverlay: $('rankSlamOverlay'),
+      slamDrinkName: $('slamDrinkName'),
+      slamGradeStamp: $('slamGradeStamp'),
+      slamPatronQuote: $('slamPatronQuote'),
+      slamAccuracy: $('slamAccuracy'),
+      slamMultiplier: $('slamMultiplier'),
+      slamCredits: $('slamCredits'),
+      btnNextOrder: $('btnNextOrder'),
+
+      batterySwapOverlay: $('batterySwapOverlay'),
+      swapTimerDisplay: $('swapTimerDisplay'),
+      btnCloseSwapModal: $('btnCloseSwapModal'),
+      btnSwap1: $('btnSwap1'),
+      btnSwap2: $('btnSwap2'),
+      btnSwap3: $('btnSwap3'),
+    };
+
+    const ctx = dom.canvas.getContext('2d');
+
+    // ----------------------------------------------------------------------------
+    // 5. CAMERA DIRECTOR & PARTICLE SPAWNERS
+    // ----------------------------------------------------------------------------
+    function setCameraShot(mode) {
+      if (mode === 'wide') {
+        state.cam.targetZoom = 1.0;
+        state.cam.targetPanX = 0;
+        state.cam.targetPanY = 0;
+        state.cam.targetTilt = 0;
+        state.cam.targetLetterbox = 0;
+        state.cam.modeLabel = 'ORBIT WIDE';
+      } else if (mode === 'pour') {
+        state.cam.targetZoom = 1.46;
+        state.cam.targetPanX = -34;
+        state.cam.targetPanY = -36;
+        state.cam.targetTilt = 0.015;
+        state.cam.targetLetterbox = 10;
+        state.cam.modeLabel = 'MACRO POUR CAM';
+      } else if (mode === 'shake') {
+        state.cam.targetZoom = 1.28;
+        state.cam.targetPanX = -22;
+        state.cam.targetPanY = -18;
+        state.cam.targetTilt = -0.02;
+        state.cam.targetLetterbox = 12;
+        state.cam.modeLabel = 'KINETIC SHAKE-CAM';
+      } else if (mode === 'flair') {
+        state.cam.targetZoom = 1.38;
+        state.cam.targetPanX = -18;
+        state.cam.targetPanY = 14;
+        state.cam.targetTilt = -0.055;
+        state.cam.targetLetterbox = 18;
+        state.cam.modeLabel = 'BULLET-TIME 360°';
+      } else if (mode === 'serve') {
+        state.cam.targetZoom = 1.32;
+        state.cam.targetPanX = -56;
+        state.cam.targetPanY = -34;
+        state.cam.targetTilt = 0;
+        state.cam.targetLetterbox = 22;
+        state.cam.modeLabel = 'SPOTLIGHT SERVE';
+      }
+      dom.camAngleLabel.textContent = `CAM: ${state.cam.modeLabel}`;
+    }
+
+    function initBokehParticles() {
+      const palette = ['#22d3ee', '#f472b6', '#fbbf24', '#a78bfa', '#34d399'];
+      state.anim.bokeh = [];
+      for (let i = 0; i < 24; i++) {
+        state.anim.bokeh.push({
+          x: Math.random(),
+          y: Math.random() * 0.72,
+          r: 4 + Math.random() * 14,
+          vx: (Math.random() - 0.5) * 0.018,
+          vy: -0.005 - Math.random() * 0.012,
+          alpha: 0.08 + Math.random() * 0.18,
+          color: palette[i % palette.length],
+        });
+      }
+    }
+
+    function spawnSplashDroplets(color, count = 6) {
+      for (let i = 0; i < count; i++) {
+        state.anim.droplets.push({
+          x: (Math.random() - 0.5) * 14,
+          y: 0,
+          vx: (Math.random() - 0.5) * 55,
+          vy: -40 - Math.random() * 55,
+          r: 1.5 + Math.random() * 2,
+          color,
+          life: 0.45 + Math.random() * 0.2,
+        });
+      }
+    }
+
+    function spawnCryoMist(count = 5) {
+      for (let i = 0; i < count; i++) {
+        state.anim.mist.push({
+          x: (Math.random() - 0.5) * 26,
+          y: -15 - Math.random() * 20,
+          vx: (Math.random() - 0.5) * 14,
+          vy: -14 - Math.random() * 16,
+          r: 5 + Math.random() * 8,
+          life: 0.9 + Math.random() * 0.5,
+          maxLife: 1.4,
+        });
+      }
+    }
+
+    function spawnSRankSparks(count = 36) {
+      const colors = ['#fde047', '#f59e0b', '#22d3ee', '#ffffff', '#f472b6'];
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 45 + Math.random() * 135;
+        state.anim.sparks.push({
+          x: 0,
+          y: -25,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 40,
+          r: 1.8 + Math.random() * 2.4,
+          color: colors[i % colors.length],
+          life: 0.75 + Math.random() * 0.55,
+        });
+      }
+    }
+
+    // ----------------------------------------------------------------------------
+    // 6. MIXOLOGY LOGIC & UI UPDATES
+    // ----------------------------------------------------------------------------
+    function speakLinkSoul(text, expr = null) {
+      dom.linkSoulSpeech.textContent = `"${text}"`;
+      state.anim.speechTimer = 2.8;
+      if (expr) {
+        state.anim.expression = expr;
+        state.anim.exprTimer = 2.4;
+      }
+    }
+
+    function getTotalVolume() {
+      return Object.values(state.pours).reduce((sum, v) => sum + v, 0);
+    }
+
+    function getBlendedLiquidCss() {
+      const total = getTotalVolume();
+      if (total <= 0) return 'rgba(56, 189, 248, 0.35)';
+      let r = 0,
+        g = 0,
+        b = 0;
+      for (const [id, ml] of Object.entries(state.pours)) {
+        const item = INGREDIENTS.find((i) => i.id === id);
+        if (item && !item.isIce && ml > 0) {
+          r += item.rgb[0] * ml;
+          g += item.rgb[1] * ml;
+          b += item.rgb[2] * ml;
+        }
+      }
+      const frost = (state.mixProgress / 100) * 32;
+      r = Math.min(255, Math.round(r / total + frost));
+      g = Math.min(255, Math.round(g / total + frost));
+      b = Math.min(255, Math.round(b / total + frost));
+      return `rgba(${r}, ${g}, ${b}, 0.9)`;
+    }
+
+    function drainBattery(amount) {
+      state.battery = Math.max(4, +(state.battery - amount).toFixed(1));
+      const pct = Math.round(state.battery);
+      dom.hudBatteryText.textContent = `${pct}%`;
+
+      if (pct <= 25) {
+        dom.btnBattery.classList.add('battery-low-pulse');
+        dom.battCellA.className = 'w-1.5 h-3 rounded-sm bg-amber-400';
+        dom.hudBatteryText.className = 'font-mono-tech text-[10px] font-bold text-amber-300';
+      } else {
+        dom.btnBattery.classList.remove('battery-low-pulse');
+        dom.battCellA.className = 'w-1.5 h-3 rounded-sm bg-emerald-400';
+        dom.hudBatteryText.className = 'font-mono-tech text-[10px] font-bold text-emerald-300';
+      }
+
+      if (pct <= 12 && !state.swapActive) {
+        openBatterySwapModal();
+      }
+    }
+
+    function setStep(stepNum) {
+      state.step = stepNum;
+      audio.playUiClick(480 + stepNum * 65);
+      dom.stepTabs.forEach((btn, idx) => {
+        const active = idx + 1 === stepNum;
+        btn.className = active
+          ? 'step-tab min-h-[42px] rounded-xl bg-cyan-500 text-slate-950 font-display text-[10px] font-black flex flex-col items-center justify-center leading-tight transition shadow'
+          : 'step-tab min-h-[42px] rounded-xl text-slate-400 font-display text-[10px] font-bold flex flex-col items-center justify-center leading-tight transition';
+      });
+      dom.stepPanels.forEach((panel, idx) => {
+        panel.classList.toggle('hidden', idx + 1 !== stepNum);
+        panel.classList.toggle('flex', idx + 1 === stepNum);
+      });
+      if (!state.holdingIng && !state.holdingMixMethod && state.anim.flairTimer <= 0 && state.anim.serveProgress <= 0) {
+        setCameraShot('wide');
+      }
+    }
+
+    function buildIngredientButtons() {
+      dom.ingredientGrid.innerHTML = '';
+      INGREDIENTS.forEach((item) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.ing = item.id;
+        btn.className =
+          'ing-pad relative min-h-[46px] px-2 py-1 rounded-xl bg-slate-900 border border-slate-700/85 flex flex-col items-center justify-center active:scale-95 transition';
+        btn.innerHTML = `
+          <span class="req-indicator hidden absolute top-1 right-1 w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_6px_#22d3ee]"></span>
+          <span class="text-[11px] font-extrabold text-white leading-tight">${item.label}</span>
+          <span class="ing-amt font-mono-tech text-[9px] text-slate-400 leading-tight mt-0.5">${
+            item.isIce ? 'Cubed' : '0 ml'
+          }</span>
+        `;
+
+        btn.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          audio.unlock();
+          if (item.isIce) {
+            triggerAddIce();
+            return;
+          }
+          triggerPourPulse(item.id);
+          state.holdingIng = item.id;
+          state.lastHoldTick = performance.now() + 210;
+          setCameraShot('pour');
+          btn.classList.add('ring-2', 'ring-cyan-400', 'bg-slate-800');
+        });
+
+        dom.ingredientGrid.appendChild(btn);
+      });
+    }
+
+    function stopAllHolds() {
+      if (state.holdingIng) {
+        state.holdingIng = null;
+        document.querySelectorAll('.ing-pad').forEach((b) => {
+          b.classList.remove('ring-2', 'ring-cyan-400', 'bg-slate-800');
+        });
+        if (state.anim.flairTimer <= 0 && state.anim.serveProgress <= 0) {
+          setCameraShot('wide');
+        }
+      }
+      if (state.holdingMixMethod) {
+        state.holdingMixMethod = null;
+        state.cam.shakeAmp = 0;
+        if (state.anim.flairTimer <= 0 && state.anim.serveProgress <= 0) {
+          setCameraShot('wide');
+        }
+      }
+    }
+
+    window.addEventListener('pointerup', stopAllHolds);
+    window.addEventListener('pointercancel', stopAllHolds);
+    window.addEventListener('blur', stopAllHolds);
+
+    function triggerPourPulse(ingId) {
+      const maxMl = GLASS_SPECS[state.glass]?.maxMl || 210;
+      const curTotal = getTotalVolume();
+      if (curTotal >= maxMl) {
+        speakLinkSoul('Vessel at max capacity! Proceed to Kinetic Mix.');
+        return;
+      }
+      state.pours[ingId] = (state.pours[ingId] || 0) + 15;
+      const item = INGREDIENTS.find((i) => i.id === ingId);
+      audio.playPourPulse((curTotal + 15) / maxMl);
+      spawnSplashDroplets(item ? item.color : '#38bdf8', 5);
+      drainBattery(0.35);
+      updateAllUI();
+    }
+
+    function triggerAddIce() {
+      state.hasIce = true;
+      state.tempC = Math.max(3.5, state.tempC - 6.0);
+      audio.playIceClink();
+      spawnSplashDroplets('#e0f2fe', 7);
+      spawnCryoMist(8);
+      drainBattery(0.3);
+      speakLinkSoul('Cryo-cubes deployed. Thermal drop engaged.', 'happy');
+      updateAllUI();
+    }
+
+    function triggerMixPulse(method) {
+      audio.unlock();
+      if (getTotalVolume() <= 0 && !state.hasIce) {
+        speakLinkSoul('Vessel empty! Pour ingredients in Step 2 first.');
+        return;
+      }
+      state.mixMethod = method;
+      state.mixProgress = Math.min(100, state.mixProgress + 15);
+      state.tempC = Math.max(1.2, state.tempC - 1.5);
+      drainBattery(0.4);
+
+      if (method === 'Shake') {
+        audio.playShakerBurst();
+        state.cam.shakeAmp = 6.5;
+        setCameraShot('shake');
+      } else {
+        audio.playUiClick(740);
+        state.cam.shakeAmp = 1.2;
+        setCameraShot('pour');
+      }
+      spawnCryoMist(5);
+      if (state.mixProgress >= 85) {
+        speakLinkSoul(`${method} optimal at ${state.tempC.toFixed(1)}°C!`, 'happy');
+      }
+      updateAllUI();
+    }
+
+    function triggerFlairBulletTime() {
+      audio.unlock();
+      if (state.anim.flairTimer > 0) return;
+      state.anim.flairTimer = 1.35;
+      state.flairBonus = true;
+      audio.playBulletTimeFlair();
+      setCameraShot('flair');
+      spawnSRankSparks(18);
+      drainBattery(0.9);
+      speakLinkSoul('LinkCraft Bullet-Time 360° Flair! +$10 Style Bonus!', 'flair');
+    }
+
+    function resetDrink(silent = false) {
+      state.pours = {};
+      state.hasIce = false;
+      state.mixProgress = 0;
+      state.mixMethod = null;
+      state.garnish = null;
+      state.flairBonus = false;
+      state.tempC = 21.0;
+      state.anim.serveProgress = 0;
+      setCameraShot('wide');
+      if (!silent) {
+        audio.playUiClick(300);
+        speakLinkSoul('Vessel rinsed and sterilized. Ready for fresh pour.');
+      }
+      updateAllUI();
+    }
+
+    function serveCocktail() {
+      audio.unlock();
+      const vol = getTotalVolume();
+      if (vol <= 0) {
+        speakLinkSoul('Glass is empty! Pour ingredients before serving.');
+        audio.playUiClick(220);
+        return;
+      }
+
+      // Spotlight Serve Showcase Camera & Bar Slide
+      state.anim.serveProgress = 0.01;
+      setCameraShot('serve');
+      drainBattery(1.4);
+
+      if (state.freeMix) {
+        const grade = state.flairBonus ? 'S' : 'A';
+        const earned = 20 + (state.flairBonus ? 10 : 0);
+        state.credits += earned;
+        audio.playRankSlam(grade);
+        spawnSRankSparks(38);
+        updateAllUI();
+
+        setTimeout(() => {
+          showRankSlam({
+            drinkName: `Orbit ${state.glass} Signature`,
+            grade,
+            quote: '"Custom LinkCraft mixology logged to neural recipe vault!"',
+            accuracy: '100%',
+            mult: 'FREE MIX',
+            credits: `+$${earned}`,
+          });
+        }, 620);
+        return;
+      }
+
+      // Evaluate VIP Order
+      const ord = VIP_ORDERS[state.orderIdx % VIP_ORDERS.length];
+      let score = 0;
+      if (state.glass === ord.glass) score += 20;
+      if (Boolean(state.hasIce) === Boolean(ord.ice)) score += 15;
+      if (state.mixMethod === ord.method && state.mixProgress >= 72) score += 20;
+      else if (state.mixProgress >= 50) score += 10;
+      if (state.garnish === ord.garnish) score += 15;
+
+      const reqKeys = Object.keys(ord.ingredients);
+      let ingScore = 0;
+      reqKeys.forEach((k) => {
+        const diff = Math.abs((state.pours[k] || 0) - ord.ingredients[k]);
+        if (diff === 0) ingScore += 30 / reqKeys.length;
+        else if (diff <= 15) ingScore += 18 / reqKeys.length;
+      });
+      // Penalize unrequested extras
+      Object.keys(state.pours).forEach((k) => {
+        if (!ord.ingredients[k] && state.pours[k] > 0) ingScore -= 8;
+      });
+
+      score = Math.max(30, Math.min(100, Math.round(score + ingScore)));
+
+      let grade = 'C';
+      let quote = '"Acceptable orbit pour, though check the exact ratio and garnish next round."';
+      if (score >= 92) {
+        grade = 'S';
+        quote = '"Sub-millimeter perfection! Pure Miami Orbit Sky-Lounge artistry!"';
+      } else if (score >= 80) {
+        grade = 'A';
+        quote = '"Crisp balance and ideal cryo-chill! Impressive 20-DoF OmniHand control."';
+      } else if (score >= 65) {
+        grade = 'B';
+        quote = '"Smooth delivery—nail the garnish and exact ml count for an S-Rank!"';
+      }
+
+      if (grade === 'S' || grade === 'A') {
+        state.comboStreak += 1;
+        state.multiplier = Math.min(3.0, +(1.0 + state.comboStreak * 0.5).toFixed(1));
+      } else {
+        state.comboStreak = 0;
+        state.multiplier = 1.0;
+      }
+
+      const baseTip = Math.round(score * 0.22) + (state.flairBonus ? 10 : 0);
+      const totalEarned = Math.round(baseTip * state.multiplier);
+      state.credits += totalEarned;
+
+      audio.playRankSlam(grade);
+      if (grade === 'S' || grade === 'A') {
+        spawnSRankSparks(grade === 'S' ? 46 : 26);
+      }
+      updateAllUI();
+
+      setTimeout(() => {
+        showRankSlam({
+          drinkName: ord.drink,
+          grade,
+          quote,
+          accuracy: `${score}%`,
+          mult: `x${state.multiplier.toFixed(1)}`,
+          credits: `+$${totalEarned}`,
+        });
+      }, 640);
+    }
+
+    function showRankSlam({ drinkName, grade, quote, accuracy, mult, credits }) {
+      dom.slamDrinkName.textContent = drinkName;
+      dom.slamGradeStamp.textContent = grade;
+      dom.slamPatronQuote.textContent = quote;
+      dom.slamAccuracy.textContent = accuracy;
+      dom.slamMultiplier.textContent = mult;
+      dom.slamCredits.textContent = credits;
+
+      // Color stamp by Rank
+      const stampStyles = {
+        S: 'from-amber-300 via-yellow-400 to-amber-500 text-slate-950 shadow-[0_0_28px_rgba(251,191,36,0.75)]',
+        A: 'from-cyan-300 via-sky-400 to-cyan-500 text-slate-950 shadow-[0_0_24px_rgba(34,211,238,0.65)]',
+        B: 'from-emerald-300 to-teal-500 text-slate-950 shadow-[0_0_20px_rgba(52,211,153,0.5)]',
+        C: 'from-slate-300 to-slate-500 text-slate-950 shadow-lg',
+      };
+      dom.slamGradeStamp.className = `w-16 h-16 rounded-2xl bg-gradient-to-br ${
+        stampStyles[grade] || stampStyles.B
+      } font-display text-4xl font-black flex items-center justify-center animate-rank-slam`;
+
+      dom.rankSlamOverlay.classList.remove('hidden');
+    }
+
+    function advanceToNextVipOrder() {
+      dom.rankSlamOverlay.classList.add('hidden');
+      if (!state.freeMix) {
+        state.orderIdx = (state.orderIdx + 1) % VIP_ORDERS.length;
+        state.orderTimeLeft = 60;
+        const nextOrd = VIP_ORDERS[state.orderIdx];
+        state.glass = nextOrd.glass;
+      }
+      resetDrink(true);
+      setStep(1);
+      const nextVip = VIP_ORDERS[state.orderIdx];
+      speakLinkSoul(
+        state.freeMix
+          ? 'Free Mix Sandbox ready for next creation.'
+          : `New VIP arrival: ${nextVip.vip} requesting ${nextVip.drink}.`,
+        'happy'
+      );
+    }
+
+    // ----------------------------------------------------------------------------
+    // 7. 10-SECOND DUAL 1152Wh BATTERY HOT-SWAP SEQUENCE
+    // ----------------------------------------------------------------------------
+    function openBatterySwapModal() {
+      clearInterval(state.swapTimerId);
+      state.swapActive = true;
+      state.swapCountdown = 10.0;
+      dom.swapTimerDisplay.textContent = '10.0s';
+
+      dom.btnSwap1.disabled = false;
+      dom.btnSwap1.className =
+        'min-h-[48px] w-full rounded-xl bg-amber-500 text-slate-950 font-display text-xs font-black tracking-wide active:scale-95 transition';
+      dom.btnSwap2.disabled = true;
+      dom.btnSwap2.className =
+        'min-h-[48px] w-full rounded-xl bg-slate-800 text-slate-500 font-display text-xs font-black tracking-wide transition';
+      dom.btnSwap3.disabled = true;
+      dom.btnSwap3.className =
+        'min-h-[48px] w-full rounded-xl bg-slate-800 text-slate-500 font-display text-xs font-black tracking-wide transition';
+
+      dom.batterySwapOverlay.classList.remove('hidden');
+
+      state.swapTimerId = setInterval(() => {
+        if (!state.swapActive) return;
+        state.swapCountdown = Math.max(0, +(state.swapCountdown - 0.1).toFixed(1));
+        dom.swapTimerDisplay.textContent = `${state.swapCountdown.toFixed(1)}s`;
+        if (state.swapCountdown <= 0) {
+          completeBatterySwap(false);
+        }
+      }, 100);
+    }
+
+    function completeBatterySwap(withinTimer) {
+      clearInterval(state.swapTimerId);
+      state.swapActive = false;
+      dom.batterySwapOverlay.classList.add('hidden');
+      state.battery = 100;
+      dom.hudBatteryText.textContent = '100%';
+      dom.btnBattery.classList.remove('battery-low-pulse');
+      dom.battCellA.className = 'w-1.5 h-3 rounded-sm bg-emerald-400';
+      dom.hudBatteryText.className = 'font-mono-tech text-[10px] font-bold text-emerald-300';
+
+      if (withinTimer) {
+        state.credits += 15;
+        audio.playRankSlam('A');
+        speakLinkSoul('10s Dual 1152 Wh Hot-Swap complete! +$15 Zero-Downtime Bonus!', 'happy');
+      } else {
+        speakLinkSoul('Dual 1152 Wh modules restored to 100%.');
+      }
+      updateAllUI();
+    }
+
+    // ----------------------------------------------------------------------------
+    // 8. FULL UI SYNC
+    // ----------------------------------------------------------------------------
+    function updateAllUI() {
+      const vol = getTotalVolume();
+      const spec = GLASS_SPECS[state.glass] || GLASS_SPECS.Highball;
+
+      // Top HUD
+      dom.hudTips.textContent = `$${state.credits}`;
+      dom.hudMultiplier.textContent = `x${state.multiplier.toFixed(1)}`;
+      dom.overdrivePill.classList.toggle('overdrive-active', state.multiplier > 1.0);
+
+      // Telemetry
+      dom.teleGrip.textContent = spec.grip;
+      dom.teleTemp.textContent = `${state.tempC.toFixed(1)}°C`;
+
+      // Step Sub-labels
+      dom.tabSub1.textContent = state.glass;
+      dom.tabSub2.textContent = `${vol} ml`;
+      dom.tabSub3.textContent = `${Math.round(state.mixProgress)}%`;
+      dom.tabSub4.textContent = state.garnish ? 'Ready' : 'Garnish';
+
+      // Glass buttons highlight
+      dom.glassBtns.forEach((btn) => {
+        const isSel = btn.dataset.glass === state.glass;
+        btn.className = isSel
+          ? 'glass-btn min-h-[48px] px-3 py-1.5 rounded-xl bg-cyan-500/15 border-2 border-cyan-400 flex items-center justify-between active:scale-95 transition'
+          : 'glass-btn min-h-[48px] px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700/80 flex items-center justify-between active:scale-95 transition';
+      });
+
+      // Pour bar & ingredient pads
+      dom.volumeReadout.textContent = `${vol} / ${spec.maxMl} ml`;
+      dom.volumeSegments.innerHTML = '';
+      for (const [id, ml] of Object.entries(state.pours)) {
+        if (ml > 0) {
+          const item = INGREDIENTS.find((i) => i.id === id);
+          const seg = document.createElement('div');
+          seg.style.width = `${Math.min(100, (ml / spec.maxMl) * 100)}%`;
+          seg.style.backgroundColor = item ? item.color : '#38bdf8';
+          seg.className = 'h-full transition-all duration-100';
+          dom.volumeSegments.appendChild(seg);
+        }
+      }
+
+      const activeOrd = VIP_ORDERS[state.orderIdx % VIP_ORDERS.length];
+      document.querySelectorAll('.ing-pad').forEach((pad) => {
+        const id = pad.dataset.ing;
+        const amtEl = pad.querySelector('.ing-amt');
+        const reqDot = pad.querySelector('.req-indicator');
+        if (id === 'Ice') {
+          amtEl.textContent = state.hasIce ? 'ADDED ✓' : 'Cubed';
+          reqDot.classList.toggle('hidden', state.freeMix || !activeOrd.ice);
+        } else {
+          const cur = state.pours[id] || 0;
+          const req = !state.freeMix ? activeOrd.ingredients[id] || 0 : 0;
+          amtEl.textContent = req > 0 ? `${cur}/${req} ml` : `${cur} ml`;
+          amtEl.className =
+            req > 0 && cur === req
+              ? 'ing-amt font-mono-tech text-[9px] font-bold text-emerald-400 leading-tight mt-0.5'
+              : 'ing-amt font-mono-tech text-[9px] text-slate-400 leading-tight mt-0.5';
+          reqDot.classList.toggle('hidden', req <= 0);
+        }
+      });
+
+      // Kinetic Mix meter
+      dom.chillMeterLabel.textContent = `${Math.round(state.mixProgress)}% · ${state.tempC.toFixed(1)}°C`;
+      dom.chillMeterFill.style.width = `${state.mixProgress}%`;
+
+      // Garnish buttons
+      dom.garnishBtns.forEach((btn) => {
+        const isSel = btn.dataset.garnish === state.garnish;
+        btn.className = isSel
+          ? 'garnish-btn min-h-[46px] rounded-xl bg-cyan-500/20 border-2 border-cyan-400 text-xs font-extrabold text-white active:scale-95 transition'
+          : 'garnish-btn min-h-[46px] rounded-xl bg-slate-900 border border-slate-700/80 text-xs font-bold text-white active:scale-95 transition';
+      });
+
+      // VIP Order Ticket
+      if (state.freeMix) {
+        dom.vipBadge.textContent = 'SANDBOX';
+        dom.vipName.textContent = 'Autonomous Mixology Lab · Unlimited';
+        dom.orderTitle.textContent = 'Custom Orbit Concoction';
+        dom.orderGlassPill.textContent = state.glass.toUpperCase();
+        dom.orderTimerText.textContent = '∞';
+        dom.orderCountdownBar.style.width = '100%';
+        dom.recipeChipsRow.innerHTML =
+          '<span class="px-2 py-0.5 rounded bg-cyan-500/20 border border-cyan-400/40 font-mono-tech text-[9.5px] text-cyan-200">FREE MIX MODE ACTIVE</span>';
+      } else {
+        dom.vipBadge.textContent = `VIP #0${(state.orderIdx % VIP_ORDERS.length) + 1}`;
+        dom.vipName.textContent = activeOrd.vip;
+        dom.orderTitle.textContent = activeOrd.drink;
+        dom.orderGlassPill.textContent = activeOrd.glass.toUpperCase();
+        dom.orderTimerText.textContent = `${state.orderTimeLeft}s`;
+        const pct = Math.max(0, (state.orderTimeLeft / 60) * 100);
+        dom.orderCountdownBar.style.width = `${pct}%`;
+
+        const chips = [];
+        for (const [ing, reqMl] of Object.entries(activeOrd.ingredients)) {
+          const cur = state.pours[ing] || 0;
+          const ok = cur === reqMl;
+          chips.push(
+            `<span class="px-1.5 py-0.5 rounded font-mono-tech text-[9.5px] border ${
+              ok
+                ? 'bg-emerald-500/20 border-emerald-400/60 text-emerald-200'
+                : 'bg-slate-800/90 border-slate-700 text-slate-200'
+            }">${ing} ${cur}/${reqMl}</span>`
+          );
+        }
+        if (activeOrd.ice) {
+          chips.push(
+            `<span class="px-1.5 py-0.5 rounded font-mono-tech text-[9.5px] border ${
+              state.hasIce
+                ? 'bg-emerald-500/20 border-emerald-400/60 text-emerald-200'
+                : 'bg-slate-800/90 border-slate-700 text-slate-200'
+            }">Ice</span>`
+          );
+        }
+        chips.push(
+          `<span class="px-1.5 py-0.5 rounded font-mono-tech text-[9.5px] border ${
+            state.mixMethod === activeOrd.method && state.mixProgress >= 72
+              ? 'bg-emerald-500/20 border-emerald-400/60 text-emerald-200'
+              : 'bg-slate-800/90 border-slate-700 text-cyan-200'
+          }">${activeOrd.method} · ${GARNISH_EMOJIS[activeOrd.garnish]}</span>`
+        );
+        dom.recipeChipsRow.innerHTML = chips.join('');
+      }
+    }
+
+    // ----------------------------------------------------------------------------
+    // 9. EVENT LISTENERS
+    // ----------------------------------------------------------------------------
+    dom.btnInitializeShift.addEventListener('click', () => {
+      audio.unlock();
+      audio.playBootPowerUp();
+      audio.startSynthwaveLounge();
+      state.booted = true;
+      dom.bootOverlay.style.transition = 'opacity 0.45s ease, transform 0.45s ease';
+      dom.bootOverlay.style.opacity = '0';
+      dom.bootOverlay.style.transform = 'scale(1.04)';
+      setTimeout(() => {
+        dom.bootOverlay.classList.add('hidden');
+      }, 460);
+      speakLinkSoul('700 TOPS online. Welcome to Miami Orbit Sky-Lounge!', 'happy');
+    });
+
+    dom.stepTabs.forEach((tab) => {
+      tab.addEventListener('click', () => setStep(Number(tab.dataset.step)));
+    });
+
+    dom.glassBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.glass = btn.dataset.glass;
+        audio.playUiClick(620);
+        speakLinkSoul(
+          `${state.glass} locked. Tactile OmniHand force set to ${GLASS_SPECS[state.glass].grip}.`
+        );
+        updateAllUI();
+      });
+    });
+
+    dom.btnToStep2.addEventListener('click', () => setStep(2));
+    dom.btnToStep3.addEventListener('click', () => setStep(3));
+    dom.btnToStep4.addEventListener('click', () => setStep(4));
+
+    // Kinetic Shake & Stir Buttons
+    dom.btnShakeTin.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      triggerMixPulse('Shake');
+      state.holdingMixMethod = 'Shake';
+      state.lastMixTick = performance.now() + 170;
+    });
+
+    dom.btnStirSpoon.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      triggerMixPulse('Stir');
+      state.holdingMixMethod = 'Stir';
+      state.lastMixTick = performance.now() + 190;
+    });
+
+    // Garnish & Serve
+    dom.garnishBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.garnish = btn.dataset.garnish;
+        audio.playUiClick(780);
+        speakLinkSoul(`${state.garnish} placed with 0.2 mm visual servo accuracy.`);
+        updateAllUI();
+      });
+    });
+
+    dom.btnDumpGlass.addEventListener('click', () => resetDrink(false));
+    dom.btnServePatron.addEventListener('click', serveCocktail);
+    dom.btnNextOrder.addEventListener('click', advanceToNextVipOrder);
+
+    // Stage Tools
+    dom.btnFlairSpin.addEventListener('click', triggerFlairBulletTime);
+    dom.btnLidarToggle.addEventListener('click', () => {
+      state.lidarActive = !state.lidarActive;
+      audio.playUiClick(840);
+      dom.btnLidarToggle.classList.toggle('bg-cyan-500/25', state.lidarActive);
+    });
+
+    // Mode Switch (Shift vs Free Mix)
+    dom.btnModeSwitch.addEventListener('click', () => {
+      state.freeMix = !state.freeMix;
+      dom.btnModeSwitch.textContent = state.freeMix ? 'FREE MIX' : 'SHIFT';
+      audio.playUiClick(660);
+      resetDrink(true);
+      setStep(1);
+      speakLinkSoul(
+        state.freeMix
+          ? 'Free Mix Sandbox active. Experiment freely!'
+          : 'VIP Shift Service engaged. Watch the countdown bar!',
+        'happy'
+      );
+    });
+
+    // Audio Mute Toggle
+    dom.btnAudioToggle.addEventListener('click', () => {
+      const muted = audio.toggleMute();
+      dom.iconAudioOn.classList.toggle('hidden', muted);
+      dom.iconAudioOff.classList.toggle('hidden', !muted);
+    });
+
+    // Battery Hot-Swap Modal
+    dom.btnBattery.addEventListener('click', openBatterySwapModal);
+    dom.btnCloseSwapModal.addEventListener('click', () => {
+      clearInterval(state.swapTimerId);
+      state.swapActive = false;
+      dom.batterySwapOverlay.classList.add('hidden');
+    });
+
+    dom.btnSwap1.addEventListener('click', () => {
+      audio.playUiClick(440);
+      dom.btnSwap1.disabled = true;
+      dom.btnSwap1.className =
+        'min-h-[48px] w-full rounded-xl bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 font-display text-xs font-black';
+      dom.btnSwap2.disabled = false;
+      dom.btnSwap2.className =
+        'min-h-[48px] w-full rounded-xl bg-cyan-400 text-slate-950 font-display text-xs font-black tracking-wide active:scale-95 transition';
+    });
+
+    dom.btnSwap2.addEventListener('click', () => {
+      audio.playUiClick(640);
+      dom.btnSwap2.disabled = true;
+      dom.btnSwap2.className =
+        'min-h-[48px] w-full rounded-xl bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 font-display text-xs font-black';
+      dom.btnSwap3.disabled = false;
+      dom.btnSwap3.className =
+        'min-h-[48px] w-full rounded-xl bg-emerald-400 text-slate-950 font-display text-xs font-black tracking-wide active:scale-95 transition';
+    });
+
+    dom.btnSwap3.addEventListener('click', () => completeBatterySwap(true));
+
+    // Hardware Specs Modal
+    dom.btnOpenSpecs.addEventListener('click', () => dom.specsOverlay.classList.remove('hidden'));
+    dom.btnCloseSpecs.addEventListener('click', () => dom.specsOverlay.classList.add('hidden'));
+
+    // ----------------------------------------------------------------------------
+    // 10. 60FPS HTML5 CANVAS RENDERER (MIAMI ORBIT SKY-LOUNGE + AGIBOT A3 ULTRA)
+    // ----------------------------------------------------------------------------
+    function resizeCanvas() {
+      const rect = dom.stageViewport.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+      dom.canvas.width = Math.round(rect.width * dpr);
+      dom.canvas.height = Math.round(rect.height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+
+    function drawRoundRect(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, r);
+    }
+
+    function renderCinematicStage(dt) {
+      const w = dom.stageViewport.clientWidth;
+      const h = dom.stageViewport.clientHeight;
+      if (w <= 0 || h <= 0) return;
+
+      const t = state.anim.time;
+      const cam = state.cam;
+
+      // Smooth Spring Camera Interpolation
+      const lerpRate = Math.min(1, dt * 7.5);
+      cam.zoom += (cam.targetZoom - cam.zoom) * lerpRate;
+      cam.panX += (cam.targetPanX - cam.panX) * lerpRate;
+      cam.panY += (cam.targetPanY - cam.panY) * lerpRate;
+      cam.tilt += (cam.targetTilt - cam.tilt) * lerpRate;
+      cam.letterbox += (cam.targetLetterbox - cam.letterbox) * lerpRate;
+
+      const shakeX = cam.shakeAmp > 0 ? (Math.random() - 0.5) * 2 * cam.shakeAmp : 0;
+      const shakeY = cam.shakeAmp > 0 ? (Math.random() - 0.5) * 2 * cam.shakeAmp : 0;
+
+      ctx.save();
+      ctx.clearRect(0, 0, w, h);
+
+      // Apply Dynamic Camera Transform
+      ctx.translate(w * 0.5 + cam.panX + shakeX, h * 0.5 + cam.panY + shakeY);
+      ctx.rotate(cam.tilt);
+      ctx.scale(cam.zoom, cam.zoom);
+      ctx.translate(-w * 0.5, -h * 0.5);
+
+      // --- A. MIAMI ORBIT SKY-LOUNGE PANORAMIC BACKDROP ---
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, h);
+      skyGrad.addColorStop(0, '#040612');
+      skyGrad.addColorStop(0.42, '#130c2e');
+      skyGrad.addColorStop(0.7, '#2a1042');
+      skyGrad.addColorStop(1, '#070b18');
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(-40, -40, w + 80, h + 80);
+
+      // Orbital Planet Ring & Synthwave Horizon Sun
+      const sunX = w * 0.5;
+      const sunY = h * 0.44;
+      const sunGrad = ctx.createRadialGradient(sunX, sunY, 8, sunX, sunY, w * 0.36);
+      sunGrad.addColorStop(0, 'rgba(244, 114, 182, 0.34)');
+      sunGrad.addColorStop(0.55, 'rgba(34, 211, 238, 0.12)');
+      sunGrad.addColorStop(1, 'rgba(4, 6, 18, 0)');
+      ctx.fillStyle = sunGrad;
+      ctx.fillRect(0, 0, w, h);
+
+      // Curved Orbital Ring Arc in Sky
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.22)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(w * 0.5, h * 0.18, w * 0.56, h * 0.16, -0.12, 0.1, Math.PI - 0.1);
+      ctx.stroke();
+
+      // Miami Neon Palm Silhouettes Framing Left & Right Windows
+      drawNeonPalmSilhouette(w * 0.08, h * 0.68, -1, '#f472b6');
+      drawNeonPalmSilhouette(w * 0.92, h * 0.68, 1, '#22d3ee');
+
+      // Floating Neon Bokeh Motes (60fps Layer 1)
+      state.anim.bokeh.forEach((b) => {
+        ctx.save();
+        ctx.globalAlpha = b.alpha;
+        const grad = ctx.createRadialGradient(b.x * w, b.y * h, 0, b.x * w, b.y * h, b.r);
+        grad.addColorStop(0, b.color);
+        grad.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(b.x * w, b.y * h, b.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+
+      // --- B. AGIBOT A3 ULTRA HUMANOID ROBOT ---
+      const robotX = w * 0.44;
+      const barY = h * 0.72;
+      drawAgibotA3Ultra(robotX, barY, w, h, t);
+
+      // --- C. ILLUMINATED CYBER-BAR COUNTER ---
+      const barGrad = ctx.createLinearGradient(0, barY, 0, h);
+      barGrad.addColorStop(0, '#1e293b');
+      barGrad.addColorStop(0.18, '#0f172a');
+      barGrad.addColorStop(1, '#03060d');
+      ctx.fillStyle = barGrad;
+      ctx.fillRect(-40, barY, w + 80, h - barY + 40);
+
+      // Neon Cyan Bar Rail Strip
+      ctx.strokeStyle = '#22d3ee';
+      ctx.lineWidth = 2.2;
+      ctx.shadowColor = '#22d3ee';
+      ctx.shadowBlur = 12;
+      ctx.beginPath();
+      ctx.moveTo(-40, barY + 1);
+      ctx.lineTo(w + 40, barY + 1);
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      // --- D. COCKTAIL VESSEL, SPOTLIGHT & PARTICLES ---
+      const slideDist = state.anim.serveProgress > 0 ? state.anim.serveProgress * (w * 0.36) : 0;
+      const glassX = robotX + 54 + slideDist;
+      const glassY = barY - 2;
+
+      // Spotlight Cone during Serve Showcase
+      if (state.anim.serveProgress > 0) {
+        const spotGrad = ctx.createLinearGradient(glassX, 0, glassX, barY);
+        spotGrad.addColorStop(0, 'rgba(253, 224, 71, 0.02)');
+        spotGrad.addColorStop(0.65, 'rgba(34, 211, 238, 0.16)');
+        spotGrad.addColorStop(1, 'rgba(253, 224, 71, 0.28)');
+        ctx.fillStyle = spotGrad;
+        ctx.beginPath();
+        ctx.moveTo(glassX - 18, 0);
+        ctx.lineTo(glassX + 18, 0);
+        ctx.lineTo(glassX + 52, barY);
+        ctx.lineTo(glassX - 52, barY);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      drawCocktailGlassAndParticles(glassX, glassY, t);
+
+      // Bullet-Time 360° Flair Bottle Arc
+      if (state.anim.flairTimer > 0) {
+        drawBulletTimeFlairBottle(robotX + 45, barY - h * 0.36, state.anim.flairTimer);
+      }
+
+      // 360° LiDAR & EmbodiedAI RGB-D Depth Reticle Overlay
+      if (state.lidarActive) {
+        drawLidarOverlay(robotX, barY, glassX, glassY, h, t);
+      }
+
+      ctx.restore();
+
+      // --- E. CINEMATIC LETTERBOX BARS & BULLET-TIME VIGNETTE ---
+      if (cam.letterbox > 0.5) {
+        ctx.fillStyle = '#02040a';
+        ctx.fillRect(0, 0, w, cam.letterbox);
+        ctx.fillRect(0, h - cam.letterbox, w, cam.letterbox);
+      }
+
+      if (state.anim.flairTimer > 0) {
+        ctx.strokeStyle = 'rgba(232, 121, 249, 0.65)';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(1.5, 1.5, w - 3, h - 3);
+      }
+    }
+
+    function drawNeonPalmSilhouette(baseX, baseY, dir, glowColor) {
+      ctx.save();
+      ctx.strokeStyle = glowColor;
+      ctx.globalAlpha = 0.24;
+      ctx.lineWidth = 2;
+      // Curved trunk
+      ctx.beginPath();
+      ctx.moveTo(baseX, baseY);
+      ctx.quadraticCurveTo(baseX + dir * 16, baseY - 55, baseX + dir * 6, baseY - 105);
+      ctx.stroke();
+
+      // Fronds
+      const topX = baseX + dir * 6;
+      const topY = baseY - 105;
+      for (let i = -2; i <= 2; i++) {
+        ctx.beginPath();
+        ctx.moveTo(topX, topY);
+        ctx.quadraticCurveTo(
+          topX + i * 16,
+          topY - 18,
+          topX + i * 28,
+          topY + Math.abs(i) * 8
+        );
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawAgibotA3Ultra(cx, barY, w, h, t) {
+      const hover = Math.sin(t * 2.5) * 2.0;
+      const isShaking = state.holdingMixMethod === 'Shake';
+      const armShakeX = isShaking ? Math.sin(t * 42) * 7 : 0;
+      const armShakeY = isShaking ? Math.cos(t * 42) * 5 : 0;
+
+      const torsoY = barY - h * 0.21 + hover;
+      const headY = torsoY - h * 0.22;
+
+      ctx.save();
+
+      // Carbon-Fiber Waist Core
+      ctx.fillStyle = '#0f172a';
+      drawRoundRect(cx - 22, torsoY + 18, 44, 38, 9);
+      ctx.fill();
+
+      // Matte Pearl-White Sculpted Chest Armor
+      const armorGrad = ctx.createLinearGradient(cx - 40, torsoY - 30, cx + 40, torsoY + 24);
+      armorGrad.addColorStop(0, '#ffffff');
+      armorGrad.addColorStop(0.6, '#e2e8f0');
+      armorGrad.addColorStop(1, '#94a3b8');
+      ctx.fillStyle = armorGrad;
+      ctx.beginPath();
+      ctx.moveTo(cx - 40, torsoY - 26);
+      ctx.quadraticCurveTo(cx, torsoY - 35, cx + 40, torsoY - 26);
+      ctx.lineTo(cx + 30, torsoY + 22);
+      ctx.quadraticCurveTo(cx, torsoY + 27, cx - 30, torsoY + 22);
+      ctx.closePath();
+      ctx.fill();
+
+      // Chest EmbodiedAI RGB-D Optical Module
+      ctx.fillStyle = '#050814';
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 1.4;
+      drawRoundRect(cx - 14, torsoY - 12, 28, 13, 5);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#22d3ee';
+      ctx.beginPath();
+      ctx.arc(cx - 6, torsoY - 5.5, 2.5, 0, Math.PI * 2);
+      ctx.arc(cx + 6, torsoY - 5.5, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 360° LiDAR Collar Ring
+      ctx.strokeStyle = '#22d3ee';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.ellipse(cx, headY + 21, 15, 4, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Head & Curved OLED Expression Visor
+      ctx.save();
+      ctx.translate(cx, headY);
+      ctx.rotate(state.holdingIng ? 0.14 : state.anim.flairTimer > 0 ? -0.16 : 0);
+
+      ctx.fillStyle = armorGrad;
+      drawRoundRect(-22, -22, 44, 41, 17);
+      ctx.fill();
+
+      ctx.fillStyle = '#03060f';
+      ctx.strokeStyle = state.multiplier > 1.0 ? '#e879f9' : '#38bdf8';
+      ctx.lineWidth = 1.5;
+      drawRoundRect(-18, -14, 36, 26, 11);
+      ctx.fill();
+      ctx.stroke();
+
+      // LED Eyes
+      const eyeColor = state.multiplier > 1.0 ? '#f472b6' : '#22d3ee';
+      ctx.fillStyle = eyeColor;
+      ctx.shadowColor = eyeColor;
+      ctx.shadowBlur = 8;
+
+      if (state.anim.isBlinking) {
+        ctx.fillRect(-11, -3, 7, 2);
+        ctx.fillRect(4, -3, 7, 2);
+      } else if (state.anim.expression === 'happy' || state.anim.expression === 'flair') {
+        ctx.strokeStyle = eyeColor;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(-7.5, -1, 4, Math.PI, 0);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(7.5, -1, 4, Math.PI, 0);
+        ctx.stroke();
+      } else {
+        const look = state.holdingIng ? 2.5 : Math.sin(t * 1.4) * 1.4;
+        drawRoundRect(-11 + look, -6, 6.5, 6, 2);
+        ctx.fill();
+        drawRoundRect(4.5 + look, -6, 6.5, 6, 2);
+        ctx.fill();
+      }
+
+      // LinkSoul Equalizer Bars
+      ctx.shadowBlur = 0;
+      for (let i = 0; i < 6; i++) {
+        const barH =
+          state.anim.speechTimer > 0
+            ? 2 + Math.abs(Math.sin(t * 20 + i)) * 5
+            : 1.5;
+        ctx.fillStyle = '#34d399';
+        ctx.fillRect(-9 + i * 3.3, 6.5 - barH * 0.5, 2, barH);
+      }
+      ctx.restore();
+
+      // Dual 7-DoF Arms & 20-DoF OmniHands
+      const shoulderY = torsoY - 21;
+      const lHandX = isShaking ? cx + 38 + armShakeX : cx - 48;
+      const lHandY = isShaking ? barY - 46 + armShakeY : barY - 12;
+      drawRobotArm(cx - 41, shoulderY, cx - 60, shoulderY + 32, lHandX, lHandY, true);
+
+      let rHandX = cx + 52;
+      let rHandY = barY - 14;
+      if (state.holdingIng) {
+        rHandX = cx + 36;
+        rHandY = barY - 78;
+      } else if (isShaking) {
+        rHandX = cx + 64 + armShakeX;
+        rHandY = barY - 52 + armShakeY;
+      } else if (state.anim.serveProgress > 0) {
+        rHandX = cx + 54 + state.anim.serveProgress * (w * 0.34);
+      }
+      drawRobotArm(cx + 41, shoulderY, cx + 62, shoulderY + 30, rHandX, rHandY, false);
+
+      // Tilted Pour Bottle & Stream
+      if (state.holdingIng) {
+        const item = INGREDIENTS.find((i) => i.id === state.holdingIng);
+        const col = item ? item.color : '#38bdf8';
+        ctx.save();
+        ctx.translate(rHandX, rHandY);
+        ctx.rotate(-2.15);
+        ctx.fillStyle = '#0f172a';
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 1.6;
+        drawRoundRect(-8, -34, 16, 32, 4);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = col;
+        drawRoundRect(-6, -26, 12, 22, 3);
+        ctx.fill();
+        ctx.restore();
+
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 3;
+        ctx.shadowColor = col;
+        ctx.shadowBlur = 10;
+        ctx.beginPath();
+        ctx.moveTo(rHandX + 10, rHandY + 6);
+        ctx.quadraticCurveTo(rHandX + 14, barY - 42, cx + 54, barY - 18);
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+      }
+
+      // Stainless Boston Shaker when Shaking
+      if (isShaking) {
+        ctx.save();
+        ctx.translate(cx + 51 + armShakeX, barY - 49 + armShakeY);
+        ctx.rotate(armShakeX * 0.04);
+        const sGrad = ctx.createLinearGradient(-12, 0, 12, 0);
+        sGrad.addColorStop(0, '#64748b');
+        sGrad.addColorStop(0.5, '#f8fafc');
+        sGrad.addColorStop(1, '#334155');
+        ctx.fillStyle = sGrad;
+        drawRoundRect(-12, -23, 24, 46, 6);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+
+    function drawRobotArm(sx, sy, ex, ey, hx, hy, isLeft) {
+      ctx.fillStyle = '#f8fafc';
+      ctx.beginPath();
+      ctx.arc(sx, sy, 9.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#22d3ee';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(sx, sy, 5.5, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 10.5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(sx, sy);
+      ctx.lineTo(ex, ey);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#f1f5f9';
+      ctx.lineWidth = 9;
+      ctx.beginPath();
+      ctx.moveTo(ex, ey);
+      ctx.lineTo(hx, hy);
+      ctx.stroke();
+
+      // 20-DoF OmniHand
+      ctx.fillStyle = '#090d16';
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 1.1;
+      drawRoundRect(hx - 6, hy - 5, 12, 10, 3);
+      ctx.fill();
+      ctx.stroke();
+
+      const dir = isLeft ? 1 : -1;
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 1.8;
+      for (let f = 0; f < 4; f++) {
+        ctx.beginPath();
+        ctx.moveTo(hx + dir * 4, hy - 3.5 + f * 2.5);
+        ctx.lineTo(hx + dir * 9.5, hy - 2.5 + f * 2.5);
+        ctx.stroke();
+      }
+    }
+
+    function drawCocktailGlassAndParticles(gx, gy, t) {
+      const spec = GLASS_SPECS[state.glass] || GLASS_SPECS.Highball;
+      const fillRatio = Math.min(1, getTotalVolume() / spec.maxMl);
+      const liqColor = getBlendedLiquidCss();
+
+      ctx.save();
+      ctx.translate(gx, gy);
+
+      ctx.strokeStyle = 'rgba(241, 245, 249, 0.9)';
+      ctx.lineWidth = 2;
+
+      if (state.glass === 'Highball') {
+        if (fillRatio > 0) {
+          const lh = 48 * fillRatio;
+          ctx.fillStyle = liqColor;
+          ctx.fillRect(-13, -lh - 2, 26, lh);
+        }
+        ctx.strokeRect(-15, -54, 30, 54);
+      } else if (state.glass === 'Rocks') {
+        if (fillRatio > 0) {
+          const lh = 34 * fillRatio;
+          ctx.fillStyle = liqColor;
+          ctx.fillRect(-16, -lh - 2, 32, lh);
+        }
+        ctx.strokeRect(-18, -38, 36, 38);
+      } else if (state.glass === 'Coupe') {
+        ctx.beginPath();
+        ctx.moveTo(-11, 0);
+        ctx.lineTo(11, 0);
+        ctx.moveTo(0, 0);
+        ctx.lineTo(0, -22);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(0, -41, 20, 0, Math.PI);
+        ctx.stroke();
+        if (fillRatio > 0) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(0, -41, 18, 0, Math.PI);
+          ctx.clip();
+          const lh = 19 * fillRatio;
+          ctx.fillStyle = liqColor;
+          ctx.fillRect(-20, -22 - lh, 40, lh);
+          ctx.restore();
+        }
+      } else {
+        ctx.beginPath();
+        ctx.moveTo(-11, 0);
+        ctx.lineTo(11, 0);
+        ctx.moveTo(0, 0);
+        ctx.lineTo(0, -22);
+        ctx.moveTo(0, -22);
+        ctx.lineTo(-21, -47);
+        ctx.lineTo(21, -47);
+        ctx.closePath();
+        ctx.stroke();
+        if (fillRatio > 0) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(0, -23);
+          ctx.lineTo(-19, -45);
+          ctx.lineTo(19, -45);
+          ctx.closePath();
+          ctx.clip();
+          const lh = 23 * fillRatio;
+          ctx.fillStyle = liqColor;
+          ctx.fillRect(-21, -23 - lh, 42, lh);
+          ctx.restore();
+        }
+      }
+
+      // Cryo Ice Cubes
+      if (state.hasIce) {
+        const iceY = state.glass === 'Coupe' || state.glass === 'Martini' ? -34 : -15;
+        for (let i = 0; i < 3; i++) {
+          const bob = Math.sin(t * 3.2 + i * 1.8) * 1.4;
+          ctx.fillStyle = 'rgba(224, 242, 254, 0.78)';
+          ctx.fillRect(-9 + i * 6, iceY - (i % 2) * 8 + bob, 7, 7);
+        }
+      }
+
+      // Garnish
+      if (state.garnish) {
+        const rimY = state.glass === 'Highball' ? -56 : state.glass === 'Rocks' ? -40 : -49;
+        ctx.font = '14px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(GARNISH_EMOJIS[state.garnish] || '✨', 14, rimY);
+      }
+
+      // Splash Droplets (Layer 2)
+      state.anim.droplets.forEach((d) => {
+        ctx.fillStyle = d.color;
+        ctx.beginPath();
+        ctx.arc(d.x, -34 + d.y, d.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Cryo-Chill Mist Plumes (Layer 3)
+      state.anim.mist.forEach((m) => {
+        const alpha = Math.max(0, (m.life / m.maxLife) * 0.28);
+        ctx.fillStyle = `rgba(224, 242, 254, ${alpha})`;
+        ctx.beginPath();
+        ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Golden S-Rank Sparks (Layer 4)
+      state.anim.sparks.forEach((s) => {
+        ctx.fillStyle = s.color;
+        ctx.shadowColor = s.color;
+        ctx.shadowBlur = 8;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.shadowBlur = 0;
+
+      ctx.restore();
+    }
+
+    function drawBulletTimeFlairBottle(x, y, timer) {
+      const p = 1 - timer / 1.35;
+      const arcY = y - Math.sin(p * Math.PI) * 56;
+      const rot = p * Math.PI * 6;
+
+      ctx.save();
+      ctx.translate(x, arcY);
+      ctx.rotate(rot);
+      ctx.strokeStyle = '#e879f9';
+      ctx.fillStyle = 'rgba(232, 121, 249, 0.25)';
+      ctx.lineWidth = 2;
+      drawRoundRect(-8, -22, 16, 36, 5);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillRect(-3, -30, 6, 8);
+      ctx.restore();
+    }
+
+    function drawLidarOverlay(cx, barY, gx, gy, h, t) {
+      ctx.save();
+      // 360° LiDAR Collar Pulse Arcs
+      const lidarY = barY - h * 0.36;
+      ctx.strokeStyle = 'rgba(34, 211, 238, 0.16)';
+      ctx.lineWidth = 1;
+      for (let i = 1; i <= 2; i++) {
+        ctx.beginPath();
+        ctx.arc(cx, lidarY, i * 48 + ((t * 28) % 48), -0.3, Math.PI + 0.3);
+        ctx.stroke();
+      }
+
+      // Vessel Bounding Box
+      const bx = gx - 25;
+      const by = gy - 60;
+      ctx.strokeStyle = '#34d399';
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(bx, by, 50, 62);
+      ctx.fillStyle = '#34d399';
+      ctx.font = '700 8.5px "JetBrains Mono", monospace';
+      ctx.fillText(`RGB-D: ${getTotalVolume()}ml`, bx, by - 4);
+      ctx.restore();
+    }
+
+    // ----------------------------------------------------------------------------
+    // 11. 60FPS MAIN LOOP & COUNTDOWN SCHEDULER
+    // ----------------------------------------------------------------------------
+    let lastTs = 0;
+    let secondAccumulator = 0;
+
+    function mainGameLoop(ts) {
+      if (!lastTs) lastTs = ts;
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+
+      state.anim.time += dt;
+
+      // Blinking & Expression Timers
+      state.anim.blinkTimer -= dt;
+      if (state.anim.blinkTimer <= 0) {
+        state.anim.isBlinking = !state.anim.isBlinking;
+        state.anim.blinkTimer = state.anim.isBlinking ? 0.13 : 2.3 + Math.random() * 2.2;
+      }
+      if (state.anim.exprTimer > 0) {
+        state.anim.exprTimer -= dt;
+        if (state.anim.exprTimer <= 0) state.anim.expression = 'focused';
+      }
+      if (state.anim.speechTimer > 0) state.anim.speechTimer -= dt;
+
+      // Bullet-Time Flair Timer
+      if (state.anim.flairTimer > 0) {
+        state.anim.flairTimer = Math.max(0, state.anim.flairTimer - dt);
+        if (state.anim.flairTimer === 0 && !state.holdingIng && !state.holdingMixMethod) {
+          setCameraShot('wide');
+        }
+      }
+
+      // Serve Slide Animation
+      if (state.anim.serveProgress > 0 && state.anim.serveProgress < 1) {
+        state.anim.serveProgress = Math.min(1, state.anim.serveProgress + dt * 1.75);
+      }
+
+      // Press-and-Hold Pouring Tick
+      if (state.holdingIng && ts >= state.lastHoldTick) {
+        state.lastHoldTick = ts + 165;
+        triggerPourPulse(state.holdingIng);
+      }
+
+      // Press-and-Hold Kinetic Mix Tick
+      if (state.holdingMixMethod && ts >= state.lastMixTick) {
+        state.lastMixTick = ts + 165;
+        triggerMixPulse(state.holdingMixMethod);
+      }
+
+      // Update Particle Systems
+      state.anim.bokeh.forEach((b) => {
+        b.x = (b.x + b.vx * dt + 1) % 1;
+        b.y += b.vy * dt;
+        if (b.y < -0.05) b.y = 0.72;
+      });
+
+      state.anim.droplets.forEach((d) => {
+        d.x += d.vx * dt;
+        d.y += d.vy * dt;
+        d.vy += 195 * dt;
+        d.life -= dt;
+      });
+      state.anim.droplets = state.anim.droplets.filter((d) => d.life > 0);
+
+      state.anim.mist.forEach((m) => {
+        m.x += m.vx * dt;
+        m.y += m.vy * dt;
+        m.life -= dt;
+      });
+      state.anim.mist = state.anim.mist.filter((m) => m.life > 0);
+
+      state.anim.sparks.forEach((s) => {
+        s.x += s.vx * dt;
+        s.y += s.vy * dt;
+        s.vy += 160 * dt;
+        s.life -= dt;
+      });
+      state.anim.sparks = state.anim.sparks.filter((s) => s.life > 0);
+
+      // 1-Second Shift Countdown Timer
+      if (
+        state.booted &&
+        !state.freeMix &&
+        !state.swapActive &&
+        dom.rankSlamOverlay.classList.contains('hidden') &&
+        dom.specsOverlay.classList.contains('hidden')
+      ) {
+        secondAccumulator += dt;
+        if (secondAccumulator >= 1.0) {
+          secondAccumulator -= 1.0;
+          if (state.orderTimeLeft > 0) {
+            state.orderTimeLeft -= 1;
+            dom.orderTimerText.textContent = `${state.orderTimeLeft}s`;
+            dom.orderCountdownBar.style.width = `${(state.orderTimeLeft / 60) * 100}%`;
+            if (state.orderTimeLeft <= 12) {
+              dom.orderCountdownBar.className =
+                'h-full bg-gradient-to-r from-rose-500 to-amber-400 transition-all duration-200';
+            } else {
+              dom.orderCountdownBar.className =
+                'h-full bg-gradient-to-r from-cyan-400 via-sky-400 to-emerald-400 transition-all duration-200';
+            }
+          } else {
+            // Time expired: reset streak & move to next VIP
+            state.comboStreak = 0;
+            state.multiplier = 1.0;
+            speakLinkSoul('VIP order timed out! Overdrive reset. Next guest arriving...');
+            advanceToNextVipOrder();
+          }
+        }
+      }
+
+      renderCinematicStage(dt);
+      requestAnimationFrame(mainGameLoop);
+    }
+
+    window.onload = function () {
+      resizeCanvas();
+      initBokehParticles();
+      buildIngredientButtons();
+      updateAllUI();
+      requestAnimationFrame(mainGameLoop);
+    };
+  </script>
+</body>
+</html>

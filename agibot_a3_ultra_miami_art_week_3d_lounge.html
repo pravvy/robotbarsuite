@@ -1,0 +1,2765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>AGIBOT A3 Ultra • Miami Art Week 3D Lounge</title>
+
+  <!-- Tailwind CSS for responsive mobile-first glassmorphic HUD -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter & Space Grotesk -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+
+  <!-- Three.js v0.170.0 ES Module Importmap -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --safe-top: env(safe-area-inset-top, 12px);
+      --safe-bottom: env(safe-area-inset-bottom, 14px);
+      --safe-left: env(safe-area-inset-left, 12px);
+      --safe-right: env(safe-area-inset-right, 12px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #0b0719;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: #f8fafc;
+      touch-action: none;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Glassmorphic Miami Art Deco HUD Surfaces */
+    .glass-panel {
+      background: rgba(14, 11, 32, 0.68);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 10px 30px rgba(4, 3, 14, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    }
+
+    .glass-pill {
+      background: rgba(18, 14, 40, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      transition: transform 0.16s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .glass-pill:active {
+      transform: scale(0.95);
+    }
+
+    .glass-pill.active-cyan {
+      background: rgba(0, 245, 212, 0.2);
+      border-color: rgba(0, 245, 212, 0.8);
+      color: #00f5d4;
+      box-shadow: 0 0 16px rgba(0, 245, 212, 0.28);
+    }
+
+    .glass-pill.active-coral {
+      background: rgba(255, 94, 138, 0.22);
+      border-color: rgba(255, 94, 138, 0.8);
+      color: #ff8fab;
+      box-shadow: 0 0 16px rgba(255, 94, 138, 0.28);
+    }
+
+    /* Safe Area Top & Bottom Docks (Center viewport remains 100% clear) */
+    .hud-top {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 20;
+      padding-top: max(10px, var(--safe-top));
+      padding-left: max(12px, var(--safe-left));
+      padding-right: max(12px, var(--safe-right));
+      pointer-events: none;
+    }
+
+    .hud-bottom {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 20;
+      padding-bottom: max(12px, var(--safe-bottom));
+      padding-left: max(12px, var(--safe-left));
+      padding-right: max(12px, var(--safe-right));
+      pointer-events: none;
+    }
+
+    .pointer-auto {
+      pointer-events: auto;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Primary Mixology Workflow CTA Button */
+    .btn-primary-deco {
+      background: linear-gradient(135deg, #00f5d4 0%, #00bbf9 52%, #ff5e8a 100%);
+      color: #070612;
+      font-weight: 700;
+      box-shadow: 0 8px 26px rgba(0, 245, 212, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      transition: transform 0.16s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+
+    .btn-primary-deco:hover {
+      filter: brightness(1.06);
+      box-shadow: 0 10px 30px rgba(0, 245, 212, 0.48);
+    }
+
+    .btn-primary-deco:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary-deco:disabled {
+      opacity: 0.65;
+      filter: grayscale(0.35);
+      pointer-events: none;
+    }
+
+    @keyframes pulseWarning {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.74; transform: scale(1.03); }
+    }
+
+    .pulse-warning {
+      animation: pulseWarning 1.4s infinite ease-in-out;
+      border-color: #ffb703 !important;
+      color: #ffd166 !important;
+      background: rgba(255, 183, 3, 0.24) !important;
+    }
+
+    /* Lower-Third Subtitle Strip */
+    .subtitle-strip {
+      background: rgba(11, 9, 26, 0.82);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 10px 28px rgba(3, 2, 12, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    }
+
+    #toast-banner {
+      transition: opacity 0.28s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+  </style>
+</head>
+<body>
+  <!-- Fullscreen 3D WebGL Viewport -->
+  <div id="canvas-container"></div>
+
+  <!-- WebGL Fallback Notice (Hidden unless WebGL fails) -->
+  <div id="webgl-fallback" class="hidden fixed inset-0 z-50 items-center justify-center p-6 bg-slate-950/95 text-center">
+    <div class="glass-panel rounded-3xl p-6 max-w-md border border-pink-500/40">
+      <h2 class="font-display text-xl font-bold text-white">3D Graphics Context Unavailable</h2>
+      <p class="text-sm text-slate-300 mt-2">
+        Please enable hardware acceleration or open this experience in a modern WebGL-enabled browser to interact with AGIBOT A3 Ultra.
+      </p>
+    </div>
+  </div>
+
+  <!-- TOP SAFE-AREA BAR (Compact Single-Line Order Pill + Battery, Sound & Specs) -->
+  <header class="hud-top flex flex-col gap-2 max-w-6xl mx-auto">
+    <div class="flex items-center justify-between gap-2">
+      <!-- Compact Single-Line Order & Guest Pill -->
+      <div id="order-pill-bar" class="glass-panel pointer-auto rounded-full px-3 py-1.5 flex items-center gap-2 border-l-4 border-l-[#ff5e8a] min-w-0 flex-1 max-w-xl cursor-pointer active:scale-[0.98] transition-transform" title="Tap to replay current dialogue">
+        <span id="patron-badge" class="w-6 h-6 rounded-full bg-gradient-to-tr from-pink-500 to-amber-400 flex items-center justify-center text-[10px] font-bold text-slate-950 shrink-0">
+          ZV
+        </span>
+        <div class="flex items-center gap-1.5 min-w-0 truncate">
+          <span id="patron-name" class="text-xs font-bold text-white whitespace-nowrap">Zoe Vance</span>
+          <span class="text-white/30 text-xs">•</span>
+          <span id="cocktail-title" class="font-display text-xs sm:text-sm font-bold text-amber-200 truncate">
+            Ocean Drive Sunset Spritz
+          </span>
+        </div>
+        <span id="step-pill" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/10 text-[#00f5d4] whitespace-nowrap shrink-0">
+          Step 1/4
+        </span>
+        <span id="score-display" class="hidden sm:inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-400/20 text-amber-200 border border-amber-400/30 whitespace-nowrap shrink-0">
+          $0 TIPS
+        </span>
+      </div>
+
+      <!-- Right Utility Pills: Battery %, Sound Toggle, Specs Drawer Toggle -->
+      <div class="flex items-center gap-1.5 shrink-0 pointer-auto">
+        <button id="btn-battery-top" class="glass-pill rounded-full px-2.5 sm:px-3 py-1.5 min-h-[36px] text-xs font-semibold flex items-center gap-1.5" title="Dual 1,152 Wh Hot-Swap Battery Status">
+          <svg class="w-3.5 h-3.5 text-emerald-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <rect x="2" y="7" width="18" height="10" rx="2"></rect>
+            <line x1="22" y1="11" x2="22" y2="13"></line>
+            <rect x="5" y="10" width="9" height="4" fill="currentColor"></rect>
+          </svg>
+          <span id="battery-pct-label">98%</span>
+        </button>
+
+        <button id="btn-audio" class="glass-pill rounded-full w-9 h-9 flex items-center justify-center text-xs font-semibold" title="Toggle Voice & Miami Lounge Audio">
+          <svg id="icon-audio-on" class="w-4 h-4 text-[#00f5d4]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="icon-audio-off" class="w-4 h-4 text-slate-400 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+
+        <button id="btn-specs" class="glass-pill rounded-full px-3 py-1.5 min-h-[36px] text-xs font-semibold text-cyan-200 border-cyan-400/30 flex items-center gap-1" title="AGIBOT A3 Ultra Hardware Specifications">
+          <span>Specs</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Optional LiDAR Tactical Telemetry Banner (Shown only when LiDAR POV is toggled ON) -->
+    <div id="lidar-telemetry-strip" class="hidden self-start glass-panel pointer-auto rounded-full px-3.5 py-1 text-[11px] font-mono text-[#00f5d4] flex items-center gap-2 border border-[#00f5d4]/40">
+      <span class="w-2 h-2 rounded-full bg-[#00f5d4] animate-ping"></span>
+      <span>360° LiDAR + RGB-D</span>
+      <span class="text-white/30">•</span>
+      <span>700 TOPS Thor</span>
+      <span class="text-white/30">•</span>
+      <span id="tactile-status-text">20-DoF OmniHand Ready</span>
+    </div>
+  </header>
+
+  <!-- Toast Notification Banner (Positioned above subtitle strip, never over robot head) -->
+  <div id="toast-banner" class="fixed top-20 left-1/2 -translate-x-1/2 z-30 pointer-events-none opacity-0 scale-95 w-[90%] max-w-sm">
+    <div class="glass-panel rounded-2xl px-4 py-2 border border-[#00f5d4]/60 text-center shadow-2xl">
+      <div id="toast-title" class="font-display text-xs sm:text-sm font-bold text-[#00f5d4] tracking-wide uppercase">
+        Miami Art Week VIP Lounge
+      </div>
+      <div id="toast-sub" class="text-[11px] text-slate-200 mt-0.5">
+        AGIBOT A3 Ultra Online
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM SAFE-AREA DOCK -->
+  <footer class="hud-bottom flex flex-col items-center gap-2 max-w-2xl mx-auto">
+    <!-- Lower-Third Subtitle Strip -->
+    <div id="dialogue-caption-bar" class="subtitle-strip pointer-auto w-full rounded-2xl px-3.5 py-2.5 border-l-4 border-l-[#00f5d4] transition-colors">
+      <div class="flex items-center justify-between gap-2 mb-1">
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="speaker-dot" class="w-2 h-2 rounded-full bg-[#00f5d4] shadow-[0_0_8px_#00f5d4] shrink-0"></span>
+          <span id="speaker-name" class="font-display text-xs font-bold uppercase tracking-wider text-[#00f5d4] truncate">
+            AGIBOT A3 Ultra
+          </span>
+          <span id="speaker-role" class="text-[10px] text-slate-400 truncate hidden sm:inline">
+            LinkSoul AI Mixologist
+          </span>
+          <span id="dialogue-turn-badge" class="hidden px-1.5 py-0.5 rounded bg-white/10 text-[9px] font-mono text-amber-200 shrink-0">
+            INTRO 1/2
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <!-- Animated Voice Waveform Bars -->
+          <div class="flex items-end gap-0.5 h-3.5 w-5" id="mini-voice-bars" aria-hidden="true">
+            <span class="w-0.5 h-1.5 bg-[#00f5d4] rounded-full transition-all duration-75"></span>
+            <span class="w-0.5 h-3 bg-[#00f5d4] rounded-full transition-all duration-75"></span>
+            <span class="w-0.5 h-2 bg-[#00f5d4] rounded-full transition-all duration-75"></span>
+            <span class="w-0.5 h-2.5 bg-[#00f5d4] rounded-full transition-all duration-75"></span>
+            <span class="w-0.5 h-1 bg-[#00f5d4] rounded-full transition-all duration-75"></span>
+          </div>
+
+          <button id="btn-replay-voice" class="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 active:scale-95 text-[11px] font-semibold text-cyan-200 flex items-center gap-1 transition" title="Replay spoken dialogue">
+            <span>🔊</span>
+            <span>Replay Voice</span>
+          </button>
+        </div>
+      </div>
+
+      <p id="linksoul-speech" class="text-xs sm:text-[13px] text-slate-100 leading-snug">
+        "Welcome to the Miami Art Week Deco Lounge! Tap Accept Order to craft Zoe Vance's Ocean Drive Sunset Spritz, or tap Guest Intro to meet her."
+      </p>
+    </div>
+
+    <!-- Primary 4-Step Interactive Mixology Workflow Button -->
+    <div class="w-full pointer-auto">
+      <button id="btn-main-action" class="btn-primary-deco w-full rounded-2xl py-3.5 px-5 min-h-[50px] text-sm sm:text-base tracking-wide flex items-center justify-center gap-2.5 shadow-xl">
+        <span id="main-action-icon">🍸</span>
+        <span id="main-action-label">1. Accept Order</span>
+        <span id="mobile-tips-pill" class="sm:hidden ml-auto px-2 py-0.5 rounded-full bg-black/20 text-[11px] font-bold">
+          $0 TIPS
+        </span>
+      </button>
+    </div>
+
+    <!-- Secondary Action Row (Generous Touch Targets & Edge Padding) -->
+    <div class="w-full flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pointer-auto py-0.5 px-0.5">
+      <button id="btn-guest-intro" class="glass-pill active-coral rounded-xl px-3 py-2.5 min-h-[42px] text-xs font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0">
+        <span>🎙️</span>
+        <span>Guest Intro</span>
+      </button>
+
+      <button id="btn-art-quip" class="glass-pill rounded-xl px-3 py-2.5 min-h-[42px] text-xs font-semibold text-amber-200 border-amber-400/30 flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0">
+        <span>💬</span>
+        <span>Art Week Quip</span>
+      </button>
+
+      <button id="btn-hotswap" class="glass-pill rounded-xl px-3 py-2.5 min-h-[42px] text-xs font-semibold text-emerald-200 border-emerald-400/30 flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0">
+        <span>🔋</span>
+        <span>Hot-Swap 1152Wh</span>
+      </button>
+
+      <button id="btn-lidar" class="glass-pill rounded-xl px-3 py-2.5 min-h-[42px] text-xs font-semibold text-cyan-200 border-cyan-400/30 flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0">
+        <span>📡</span>
+        <span>LiDAR POV</span>
+      </button>
+
+      <button id="btn-camera-cycle" class="glass-pill rounded-xl px-3 py-2.5 min-h-[42px] text-xs font-semibold text-slate-100 flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 ml-auto">
+        <span>🎥</span>
+        <span id="camera-preset-label">Hero Bar</span>
+      </button>
+    </div>
+  </footer>
+
+  <!-- COLLAPSIBLE AGIBOT A3 ULTRA HARDWARE SPECS DRAWER -->
+  <div id="specs-modal" class="fixed inset-0 z-40 hidden items-end sm:items-center justify-center p-3 sm:p-5 bg-slate-950/75 backdrop-blur-md">
+    <div class="glass-panel rounded-3xl max-w-lg w-full p-5 sm:p-6 border border-cyan-400/35 max-h-[86vh] overflow-y-auto shadow-2xl">
+      <div class="flex items-start justify-between gap-3 pb-3 border-b border-white/15">
+        <div>
+          <span class="text-[10px] uppercase tracking-widest text-[#00f5d4] font-bold">Embodied Hospitality Robotics</span>
+          <h2 class="font-display text-xl sm:text-2xl font-bold text-white mt-0.5">AGIBOT A3 Ultra</h2>
+          <p class="text-xs text-slate-300">Full-Size Humanoid Bartender • Miami Art Week Edition</p>
+        </div>
+        <button id="btn-close-specs" class="glass-pill rounded-full w-9 h-9 flex items-center justify-center text-slate-200 hover:text-white shrink-0">
+          ✕
+        </button>
+      </div>
+
+      <!-- Authentic Specifications Grid -->
+      <div class="grid grid-cols-2 gap-2.5 mt-4 text-xs">
+        <div class="rounded-2xl bg-white/5 p-3 border border-white/10">
+          <div class="text-slate-400 text-[10px] uppercase">Stature & Mass</div>
+          <div class="font-display text-base font-bold text-white mt-0.5">174 cm • 60 kg</div>
+          <div class="text-[11px] text-cyan-300 mt-0.5">Magnesium-Alloy + Carbon Frame</div>
+        </div>
+
+        <div class="rounded-2xl bg-white/5 p-3 border border-white/10">
+          <div class="text-slate-400 text-[10px] uppercase">AI Compute Engine</div>
+          <div class="font-display text-base font-bold text-amber-300 mt-0.5">700 TOPS Thor</div>
+          <div class="text-[11px] text-slate-300 mt-0.5">NVIDIA Thor EmbodiedAI Stack</div>
+        </div>
+
+        <div class="rounded-2xl bg-white/5 p-3 border border-white/10">
+          <div class="text-slate-400 text-[10px] uppercase">Active Articulation</div>
+          <div class="font-display text-base font-bold text-white mt-0.5">51 Active DoF</div>
+          <div class="text-[11px] text-pink-300 mt-0.5">Dual 7-DoF Arms + 3-DoF Waist</div>
+        </div>
+
+        <div class="rounded-2xl bg-white/5 p-3 border border-white/10">
+          <div class="text-slate-400 text-[10px] uppercase">Dexterous Hands</div>
+          <div class="font-display text-base font-bold text-[#00f5d4] mt-0.5">20-DoF OmniHands</div>
+          <div class="text-[11px] text-slate-300 mt-0.5">High-density tactile fingertip sensors</div>
+        </div>
+
+        <div class="rounded-2xl bg-white/5 p-3 border border-white/10">
+          <div class="text-slate-400 text-[10px] uppercase">Spatial Perception</div>
+          <div class="font-display text-sm font-bold text-white mt-0.5">360° LiDAR + RGB-D</div>
+          <div class="text-[11px] text-cyan-300 mt-0.5">EmbodiedAI Vision + UWB ±1 cm</div>
+        </div>
+
+        <div class="rounded-2xl bg-white/5 p-3 border border-white/10">
+          <div class="text-slate-400 text-[10px] uppercase">Hot-Swap Power</div>
+          <div class="font-display text-sm font-bold text-emerald-300 mt-0.5">Dual 1,152 Wh Packs</div>
+          <div class="text-[11px] text-slate-300 mt-0.5">10s zero-downtime hot-swap</div>
+        </div>
+      </div>
+
+      <div class="mt-3.5 rounded-2xl bg-gradient-to-r from-cyan-500/10 via-purple-500/10 to-pink-500/10 p-3.5 border border-white/10 text-xs text-slate-200 leading-relaxed">
+        <strong class="text-white">LinkSoul & LinkCraft Suite:</strong> Combines expressive curved OLED visor visuals and natural acoustic dialogue (<span class="text-[#00f5d4]">LinkSoul</span>) with sub-millimeter liquid pouring and 360° flair bottle choreography (<span class="text-pink-300">LinkCraft</span>).
+      </div>
+
+      <button id="btn-close-specs-bottom" class="btn-primary-deco w-full rounded-2xl py-3 mt-4 text-sm">
+        Return to Miami Deco Bar
+      </button>
+    </div>
+  </div>
+
+  <!-- MAIN 3D APPLICATION ES MODULE -->
+  <script type="module">
+    import * as THREE from 'three';
+
+    // ============================================================================
+    // 1. MIAMI ART WEEK PATRON CAST, SIGNATURE MENU & WITTY ROBOT DIALOGUE
+    // ============================================================================
+    const PATRONS_DATA = [
+      {
+        initials: 'ZV',
+        name: 'Zoe Vance',
+        role: 'Lead Curator, Wynwood Avant-Garde Pavilion',
+        drink: 'Ocean Drive Sunset Spritz',
+        x: -1.35,
+        z: 1.54,
+        rotY: Math.PI + 0.25,
+        accentHex: '#ff5e8a',
+        voiceGender: 'female',
+        voiceSlot: 0,
+        voicePitch: 1.05,
+        voiceRate: 1.02,
+        introRobot: 'Miami Art Week VIPs, welcome Zoe Vance! Fresh off four back-to-back gallery previews as Lead Curator at the Wynwood Avant-Garde Pavilion, she knows a true masterpiece.',
+        introGuest: 'Thanks, AGIBOT! I just survived a twelve-foot inflatable banana installation on South Beach. Now I desperately need a cocktail that qualifies as real art!'
+      },
+      {
+        initials: 'MS',
+        name: 'Mateo Silva',
+        role: 'Kinetic Neon & Light Sculptor, Design District',
+        drink: 'Neon Basel Mezcal Fizz',
+        x: 1.32,
+        z: 1.54,
+        rotY: Math.PI - 0.25,
+        accentHex: '#00f5d4',
+        voiceGender: 'male',
+        voiceSlot: 0,
+        voicePitch: 0.92,
+        voiceRate: 0.98,
+        introRobot: 'Stepping up to the marble counter is Mateo Silva, fresh from unveiling his kinetic neon light sculpture in the Design District! All of Miami Beach is buzzing about his work.',
+        introGuest: 'Appreciate the warm welcome, A3! Your LinkSoul visor matches my laser rig palette. Mix me something electric under the Miami twilight.'
+      },
+      {
+        initials: 'NL',
+        name: 'Nova Lin',
+        role: 'Spatial AI & Generative Media Artist',
+        drink: 'Biscayne Kinetic Yuzu Sour',
+        x: 2.32,
+        z: 1.26,
+        rotY: Math.PI - 0.56,
+        accentHex: '#ffb703',
+        voiceGender: 'female',
+        voiceSlot: 1,
+        voicePitch: 1.11,
+        voiceRate: 1.04,
+        introRobot: 'Please welcome visionary spatial AI and generative media artist Nova Lin! She appreciates twenty-degree-of-freedom OmniHands as true kinetic choreography.',
+        introGuest: 'Honored to be here, AGIBOT! Forget the gallery velvet ropes—watching your LinkCraft flair mixology is the real headliner of Miami Art Week.'
+      }
+    ];
+
+    const COCKTAIL_MENU = [
+      {
+        id: 'spritz',
+        name: 'Ocean Drive Sunset Spritz',
+        liquidColor: 0xff4d6d,
+        emissiveColor: 0xff1e56,
+        garnishColor: 0xff9f1c,
+        patronIndex: 0,
+        patronOrderSpeech: 'AGIBOT, craft me an Ocean Drive Sunset Spritz with a charred blood orange wheel!',
+        serveSpeech: 'One Ocean Drive Sunset Spritz, calibrated to match the South Beach horizon. Cheers to real liquid art, Zoe!',
+        patronReactionSpeech: 'Now this belongs in the permanent collection! Crisp, luminous, and zero gallery velvet ropes.'
+      },
+      {
+        id: 'mezcal',
+        name: 'Neon Basel Mezcal Fizz',
+        liquidColor: 0xff2a9d,
+        emissiveColor: 0xff007f,
+        garnishColor: 0x00f5d4,
+        patronIndex: 1,
+        patronOrderSpeech: 'Hit me with a Neon Basel Mezcal Fizz, A3! Make it glow brighter than my Design District sculpture.',
+        serveSpeech: 'One Neon Basel Mezcal Fizz for Mateo. Consider this kinetic neon you can actually sip!',
+        patronReactionSpeech: 'Whoa, the luminescence on that yuzu foam is unreal! Best lighting design on Miami Beach tonight.'
+      },
+      {
+        id: 'yuzu',
+        name: 'Biscayne Kinetic Yuzu Sour',
+        liquidColor: 0x00f5d4,
+        emissiveColor: 0x00bbf9,
+        garnishColor: 0xfee440,
+        patronIndex: 2,
+        patronOrderSpeech: 'Let us see those twenty-DoF OmniHands in action! Mix me a Biscayne Kinetic Yuzu Sour.',
+        serveSpeech: 'Delivered at two degrees Celsius with a butterfly pea cloud. Enjoy the show, Nova!',
+        patronReactionSpeech: 'Pure generative mixology! Every micro-bubble is synchronized like a spatial light symphony.'
+      }
+    ];
+
+    const ROBOT_QUIP_POOLS = {
+      accept: [
+        'Order locked in! No Art Basel VIP wristband required at my bar—just good taste and appreciation for hydraulic precision.',
+        'Accepted! My seven-hundred-TOPS Thor compute just cross-referenced three thousand Wynwood murals to optimize your garnish angle.',
+        'Right away! Engaging twenty-degree-of-freedom OmniHands—preparing a cocktail worthy of a museum acquisition.'
+      ],
+      pour: [
+        'Dispensing with sub-millimeter flow sensors. I pour like Jackson Pollock, except every single drop lands inside the vessel!',
+        'Calibrating laminar flow for Ocean Drive humidity. Twelve-axis torque control means zero spills on your couture outfit.',
+        'Measuring to the exact microliter. Even my EmbodiedAI optical sensors are impressed by this refractive index.'
+      ],
+      flair: [
+        'Watch closely—if I drop this bottle, someone will tape it to the wall and sell it for two hundred thousand dollars!',
+        'Executing a three-hundred-sixty-degree LinkCraft orbital spin! Eat your heart out, South Beach!',
+        'Fifty-one active degrees of freedom and zero spilled drops. Call that kinetic sculpture in motion!'
+      ],
+      hotswap: [
+        'Initiating one-thousand-one-hundred-fifty-two watt-hour battery hot-swap in ten seconds flat—faster than valet parking on Collins Avenue!',
+        'Hot-swapping secondary pack now! Dual twenty-three-hundred-four watt-hours total means I outlast every Miami Art Week afterparty.',
+        'Zero downtime power transfer engaged! Even during a battery swap, my cocktail queue never misses a beat.'
+      ],
+      lidar: [
+        'Three-hundred-sixty-degree LiDAR and RGB-D scan active: detecting three avant-garde outfits, two pairs of sunglasses worn indoors, and one priceless cocktail.',
+        'Spatial depth mesh locked: ultra-wideband positioning accurate to one centimeter, and Miami Art Week vibes at one hundred percent.'
+      ],
+      banter: [
+        'Fun fact: three collectors already tried to bid on my charging dock thinking it was minimalist Neo-Futurist sculpture.',
+        'I asked a South Beach DJ if he wanted a remix, and he tried to sample my seven-DoF elbow servos!',
+        'Between Wynwood murals and Miami Beach sunsets, my optical sensors are running at peak aesthetic inspiration tonight.',
+        'People ask if I sleep after Miami Art Week. With dual hot-swappable battery packs, I only pause to admire good crystal stemware!'
+      ]
+    };
+
+    const quipCursors = { accept: 0, pour: 0, flair: 0, hotswap: 0, lidar: 0, banter: 0 };
+    function getNextQuip(cat) {
+      const list = ROBOT_QUIP_POOLS[cat] || ['Welcome to Miami Art Week!'];
+      const line = list[quipCursors[cat] % list.length];
+      quipCursors[cat]++;
+      return line;
+    }
+
+    // 4 Cinematic Camera Presets (Sightlines keep AGIBOT A3 Ultra's head 100% clear)
+    const CAMERA_PRESET_KEYS = ['hero', 'flair', 'patron', 'lounge'];
+    const CAMERA_PRESETS = {
+      hero: {
+        label: 'Hero Bar',
+        pos: new THREE.Vector3(0.0, 1.66, 3.08),
+        target: new THREE.Vector3(0.0, 1.30, -0.15)
+      },
+      flair: {
+        label: 'Flair Close-Up',
+        pos: new THREE.Vector3(0.62, 1.48, 1.32),
+        target: new THREE.Vector3(-0.08, 1.18, 0.34)
+      },
+      patron: {
+        label: 'Patron View',
+        pos: new THREE.Vector3(-1.12, 1.56, 2.02),
+        target: new THREE.Vector3(0.0, 1.36, -0.35)
+      },
+      lounge: {
+        label: 'Lounge Wide',
+        pos: new THREE.Vector3(-2.55, 1.96, 3.28),
+        target: new THREE.Vector3(0.75, 1.24, 0.12)
+      }
+    };
+
+    // ============================================================================
+    // 2. CENTRAL APPLICATION STATE & 3D SCENE REFERENCES
+    // ============================================================================
+    const state = {
+      orderIndex: 0,
+      step: 0, // 0: Accept Order, 1: Precision Pour, 2: LinkCraft Flair Spin, 3: Garnish & Serve, 4: Ready for Next Guest
+      animatingAction: false,
+      actionProgress: 0,
+      tips: 0,
+      combo: 1,
+      batteryLevel: 98,
+      swappingBattery: false,
+      swapProgress: 0,
+      lidarActive: false,
+      camPresetIdx: 0,
+      orbitYaw: 0,
+      orbitPitch: 0,
+      orbitZoom: 1.0,
+      isDragging: false,
+      dragStartX: 0,
+      dragStartY: 0,
+      pinchStartDist: 0,
+      audioEnabled: true,
+      audioCtx: null,
+      ambientGain: null,
+      ambientStarted: false,
+      speechUnlocked: false,
+      isSpeaking: false,
+      voiceTimer: 0,
+      lastSpeaker: 'agibot',
+      lastSequence: [],
+      castVoices: { agibot: null, female0: null, female1: null, male0: null },
+      celebratingPatron: -1,
+      celebrateTimer: 0
+    };
+
+    let scene, camera, renderer, clock;
+    const currentCamPos = CAMERA_PRESETS.hero.pos.clone();
+    const currentCamTarget = CAMERA_PRESETS.hero.target.clone();
+
+    const robot = {
+      root: null,
+      waist: null,
+      torso: null,
+      headGroup: null,
+      visorCanvas: null,
+      visorCtx: null,
+      visorTex: null,
+      chestTrimMat: null,
+      waistLedMat: null,
+      lidarRing: null,
+      lidarSpinner: null,
+      batteryLeft: null,
+      batteryRight: null,
+      batteryBars: [],
+      rightArm: { shoulder: null, elbow: null, wrist: null, fingers: [], tipMats: [] },
+      leftArm: { shoulder: null, elbow: null, wrist: null, fingers: [], tipMats: [] }
+    };
+
+    const props = {
+      shaker: null,
+      pourBottle: null,
+      flairBottle: null,
+      activeGlass: null,
+      liquidMesh: null,
+      garnishMesh: null,
+      pourStream: null,
+      palmTrees: [],
+      artOuter: null,
+      artInner: null,
+      patrons: [],
+      lidarRings: [],
+      boundingBoxes: [],
+      particles: []
+    };
+
+    // ============================================================================
+    // 3. DEFENSIVE WEB SPEECH API & WEB AUDIO ENGINE (iOS SAFARI + WEBVIEW SAFE)
+    // ============================================================================
+    const ROBOTIC_VOICE_BLOCKLIST = /fred|zarvox|trinoids|albert|bad news|boing|whisper|bubbles|cellos|deranged|good news|hysterical|junior|kathy|pipe organ|princess|ralph|superstar|bells/i;
+
+    function scoreEnglishVoice(voice, gender) {
+      if (!voice || !voice.lang || !voice.lang.toLowerCase().startsWith('en')) return -1000;
+      const name = voice.name || '';
+      if (ROBOTIC_VOICE_BLOCKLIST.test(name)) return -1000;
+
+      let score = 10;
+      const lower = name.toLowerCase();
+      if (/natural|neural|enhanced|premium|online/i.test(lower)) score += 45;
+      if (/google us english|google uk english/i.test(lower)) score += 35;
+      if (/samantha|ava|allison|nicky|daniel|aaron|alex|karen|moira|tessa|aria|jenny|guy|andrew|brian|emma|serena|oliver/i.test(lower)) {
+        score += 30;
+      }
+
+      const femaleHints = /samantha|ava|allison|nicky|karen|moira|tessa|aria|jenny|emma|serena|victoria|zira|fiona|veena|female/i;
+      const maleHints = /daniel|aaron|alex|guy|andrew|brian|oliver|david|tom|mark|lee|arthur|rishi|male/i;
+
+      if (gender === 'female') {
+        if (femaleHints.test(lower)) score += 28;
+        if (maleHints.test(lower) && !/female/i.test(lower)) score -= 24;
+      } else {
+        if (maleHints.test(lower) && !/female/i.test(lower)) score += 28;
+        if (femaleHints.test(lower)) score -= 24;
+      }
+      return score;
+    }
+
+    function refreshCastVoices() {
+      try {
+        if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+        const voices = window.speechSynthesis.getVoices();
+        if (!voices || !voices.length) return;
+
+        const males = voices
+          .map((v) => ({ v, s: scoreEnglishVoice(v, 'male') }))
+          .filter((x) => x.s > 0)
+          .sort((a, b) => b.s - a.s);
+
+        const females = voices
+          .map((v) => ({ v, s: scoreEnglishVoice(v, 'female') }))
+          .filter((x) => x.s > 0)
+          .sort((a, b) => b.s - a.s);
+
+        state.castVoices.agibot = males[0]?.v || females[0]?.v || voices[0];
+        state.castVoices.male0 = males[1]?.v || males[0]?.v || state.castVoices.agibot;
+        state.castVoices.female0 = females[0]?.v || voices[0];
+        state.castVoices.female1 = females[1]?.v || females[0]?.v || state.castVoices.female0;
+      } catch (e) {
+        // Ignore restricted speechSynthesis environments
+      }
+    }
+
+    try {
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        refreshCastVoices();
+        window.speechSynthesis.onvoiceschanged = refreshCastVoices;
+      }
+    } catch (e) {}
+
+    // Keep-alive heartbeat for Safari/Chrome speechSynthesis
+    setInterval(() => {
+      try {
+        if ('speechSynthesis' in window && state.isSpeaking && window.speechSynthesis.paused) {
+          window.speechSynthesis.resume();
+        }
+      } catch (e) {}
+    }, 400);
+
+    function unlockAudioAndSpeech() {
+      if (state.audioEnabled) {
+        try {
+          if (!state.audioCtx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) {
+              state.audioCtx = new AudioCtx();
+              state.ambientGain = state.audioCtx.createGain();
+              state.ambientGain.gain.setValueAtTime(0.13, state.audioCtx.currentTime);
+              state.ambientGain.connect(state.audioCtx.destination);
+            }
+          }
+          if (state.audioCtx && state.audioCtx.state === 'suspended') {
+            state.audioCtx.resume();
+          }
+          if (state.audioCtx && !state.ambientStarted) {
+            startAmbientLoungePad();
+          }
+        } catch (e) {}
+      }
+
+      if (!state.speechUnlocked) {
+        state.speechUnlocked = true;
+        refreshCastVoices();
+        try {
+          if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            const primer = new SpeechSynthesisUtterance('');
+            primer.volume = 0;
+            window.speechSynthesis.speak(primer);
+          }
+        } catch (e) {}
+      }
+    }
+
+    function setAmbientMusicDucked(ducked) {
+      try {
+        if (!state.audioCtx || !state.ambientGain) return;
+        const now = state.audioCtx.currentTime;
+        const target = state.audioEnabled ? (ducked ? 0.02 : 0.13) : 0.0001;
+        state.ambientGain.gain.cancelScheduledValues(now);
+        state.ambientGain.gain.setValueAtTime(state.ambientGain.gain.value, now);
+        state.ambientGain.gain.linearRampToValueAtTime(target, now + (ducked ? 0.16 : 0.45));
+      } catch (e) {}
+    }
+
+    function startAmbientLoungePad() {
+      try {
+        const ctx = state.audioCtx;
+        if (!ctx || state.ambientStarted || !state.ambientGain) return;
+        state.ambientStarted = true;
+
+        const chords = [
+          [261.63, 329.63, 392.00, 493.88],
+          [220.00, 261.63, 329.63, 392.00],
+          [174.61, 220.00, 261.63, 329.63],
+          [196.00, 246.94, 293.66, 349.23]
+        ];
+        let idx = 0;
+
+        const triggerChord = () => {
+          try {
+            if (!state.audioEnabled || !state.audioCtx || !state.ambientGain) return;
+            const now = ctx.currentTime;
+            const freqs = chords[idx % chords.length];
+            idx++;
+
+            freqs.forEach((f) => {
+              const osc = ctx.createOscillator();
+              const filter = ctx.createBiquadFilter();
+              const gain = ctx.createGain();
+
+              osc.type = 'triangle';
+              osc.frequency.setValueAtTime(f * 0.5, now);
+
+              filter.type = 'lowpass';
+              filter.frequency.setValueAtTime(520, now);
+
+              gain.gain.setValueAtTime(0.0001, now);
+              gain.gain.linearRampToValueAtTime(0.09, now + 1.1);
+              gain.gain.exponentialRampToValueAtTime(0.0001, now + 4.3);
+
+              osc.connect(filter);
+              filter.connect(gain);
+              gain.connect(state.ambientGain);
+
+              osc.start(now);
+              osc.stop(now + 4.4);
+            });
+          } catch (e) {}
+        };
+
+        triggerChord();
+        setInterval(triggerChord, 4500);
+      } catch (e) {}
+    }
+
+    function playSfx(type) {
+      if (!state.audioEnabled) return;
+      unlockAudioAndSpeech();
+      try {
+        const ctx = state.audioCtx;
+        if (!ctx) return;
+        const now = ctx.currentTime;
+
+        if (type === 'chime') {
+          [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + i * 0.055);
+            g.gain.setValueAtTime(0.0001, now + i * 0.055);
+            g.gain.linearRampToValueAtTime(0.04, now + i * 0.055 + 0.025);
+            g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.055 + 0.32);
+            osc.connect(g);
+            g.connect(ctx.destination);
+            osc.start(now + i * 0.055);
+            osc.stop(now + i * 0.055 + 0.35);
+          });
+        } else if (type === 'pour') {
+          const len = Math.floor(ctx.sampleRate * 1.2);
+          const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.sin((i / len) * Math.PI);
+
+          const src = ctx.createBufferSource();
+          src.buffer = buf;
+
+          const bp = ctx.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.frequency.setValueAtTime(620, now);
+          bp.frequency.exponentialRampToValueAtTime(1600, now + 1.15);
+          bp.Q.value = 3.2;
+
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(0.001, now);
+          g.gain.linearRampToValueAtTime(0.08, now + 0.18);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 1.2);
+
+          src.connect(bp);
+          bp.connect(g);
+          g.connect(ctx.destination);
+          src.start(now);
+        } else if (type === 'shaker') {
+          for (let i = 0; i < 6; i++) {
+            const t = now + i * 0.17;
+            const len = Math.floor(ctx.sampleRate * 0.08);
+            const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+            const data = buf.getChannelData(0);
+            for (let j = 0; j < len; j++) data[j] = (Math.random() * 2 - 1) * (1 - j / len);
+
+            const src = ctx.createBufferSource();
+            src.buffer = buf;
+            const hp = ctx.createBiquadFilter();
+            hp.type = 'highpass';
+            hp.frequency.value = 2100;
+            const g = ctx.createGain();
+            g.gain.setValueAtTime(0.07, t);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.075);
+            src.connect(hp);
+            hp.connect(g);
+            g.connect(ctx.destination);
+            src.start(t);
+          }
+        } else if (type === 'serve') {
+          [523.25, 659.25, 783.99, 987.77, 1318.5].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now + i * 0.05);
+            g.gain.setValueAtTime(0.001, now + i * 0.05);
+            g.gain.linearRampToValueAtTime(0.055, now + i * 0.05 + 0.04);
+            g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.05 + 0.6);
+            osc.connect(g);
+            g.connect(ctx.destination);
+            osc.start(now + i * 0.05);
+            osc.stop(now + i * 0.05 + 0.65);
+          });
+        } else if (type === 'hotswap') {
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(145, now);
+          osc.frequency.linearRampToValueAtTime(85, now + 0.35);
+          osc.frequency.setValueAtTime(310, now + 0.8);
+          osc.frequency.exponentialRampToValueAtTime(660, now + 1.1);
+          g.gain.setValueAtTime(0.045, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 1.15);
+          osc.connect(g);
+          g.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 1.18);
+        }
+      } catch (e) {}
+    }
+
+    function getSpeakerVoiceProfile(speaker) {
+      if (!state.castVoices.agibot) refreshCastVoices();
+      if (speaker === 'agibot') {
+        return { voice: state.castVoices.agibot, pitch: 0.96, rate: 1.0 };
+      }
+      const patron = PATRONS_DATA[speaker] || PATRONS_DATA[0];
+      const voice =
+        patron.voiceGender === 'male'
+          ? state.castVoices.male0
+          : patron.voiceSlot === 1
+          ? state.castVoices.female1
+          : state.castVoices.female0;
+      return { voice, pitch: patron.voicePitch, rate: patron.voiceRate };
+    }
+
+    function splitSentences(text) {
+      if (!text) return [];
+      const parts = text.match(/[^.!?]+[.!?]+|[^.!?]+$/g);
+      return parts ? parts.map((s) => s.trim()).filter(Boolean) : [text.trim()];
+    }
+
+    function updateSubtitleStrip(speaker, text, turnBadge = null) {
+      const bar = document.getElementById('dialogue-caption-bar');
+      const dot = document.getElementById('speaker-dot');
+      const nameEl = document.getElementById('speaker-name');
+      const roleEl = document.getElementById('speaker-role');
+      const badgeEl = document.getElementById('dialogue-turn-badge');
+      const speechEl = document.getElementById('linksoul-speech');
+
+      if (speaker === 'agibot') {
+        bar.style.borderLeftColor = '#00f5d4';
+        dot.style.backgroundColor = '#00f5d4';
+        dot.style.boxShadow = '0 0 8px #00f5d4';
+        nameEl.style.color = '#00f5d4';
+        nameEl.textContent = 'AGIBOT A3 Ultra';
+        roleEl.textContent = 'LinkSoul AI Mixologist';
+      } else {
+        const p = PATRONS_DATA[speaker] || PATRONS_DATA[0];
+        bar.style.borderLeftColor = p.accentHex;
+        dot.style.backgroundColor = p.accentHex;
+        dot.style.boxShadow = `0 0 8px ${p.accentHex}`;
+        nameEl.style.color = p.accentHex;
+        nameEl.textContent = p.name;
+        roleEl.textContent = p.role;
+      }
+
+      if (turnBadge) {
+        badgeEl.textContent = turnBadge;
+        badgeEl.classList.remove('hidden');
+      } else {
+        badgeEl.classList.add('hidden');
+      }
+
+      speechEl.textContent = `"${text}"`;
+    }
+
+    let speechRunToken = 0;
+    let speechFallbackTimer = null;
+
+    function speakTurns(turns) {
+      if (!turns || !turns.length) return;
+      speechRunToken++;
+      const token = speechRunToken;
+      state.lastSequence = turns;
+
+      clearTimeout(speechFallbackTimer);
+      try {
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      } catch (e) {}
+
+      let turnIdx = 0;
+
+      const playNextTurn = () => {
+        if (token !== speechRunToken) return;
+        if (turnIdx >= turns.length) {
+          state.isSpeaking = false;
+          state.voiceTimer = 0;
+          setAmbientMusicDucked(false);
+          return;
+        }
+
+        const turn = turns[turnIdx++];
+        state.lastSpeaker = turn.speaker;
+        updateSubtitleStrip(turn.speaker, turn.text, turn.turnBadge || null);
+
+        const canSpeak = state.audioEnabled && typeof window !== 'undefined' && 'speechSynthesis' in window;
+        if (!canSpeak) {
+          const readSec = Math.min(3.6, Math.max(1.6, turn.text.length * 0.04));
+          state.isSpeaking = false;
+          state.voiceTimer = readSec;
+          speechFallbackTimer = setTimeout(playNextTurn, readSec * 1000);
+          return;
+        }
+
+        const sentences = splitSentences(turn.text);
+        const profile = getSpeakerVoiceProfile(turn.speaker);
+        let sIdx = 0;
+
+        setAmbientMusicDucked(true);
+
+        const speakSentence = () => {
+          if (token !== speechRunToken) return;
+          if (sIdx >= sentences.length) {
+            setTimeout(playNextTurn, turnIdx < turns.length ? 250 : 40);
+            return;
+          }
+
+          const chunk = sentences[sIdx++];
+          const estMs = Math.min(5800, Math.max(1300, chunk.length * 62));
+          state.isSpeaking = true;
+          state.voiceTimer = estMs / 1000;
+
+          let done = false;
+          const finishChunk = () => {
+            if (done || token !== speechRunToken) return;
+            done = true;
+            clearTimeout(speechFallbackTimer);
+            speakSentence();
+          };
+
+          try {
+            const utter = new SpeechSynthesisUtterance(chunk);
+            utter.lang = 'en-US';
+            utter.volume = 1.0;
+            if (profile.voice) utter.voice = profile.voice;
+            utter.pitch = profile.pitch;
+            utter.rate = profile.rate;
+            utter.onend = finishChunk;
+            utter.onerror = finishChunk;
+
+            clearTimeout(speechFallbackTimer);
+            speechFallbackTimer = setTimeout(finishChunk, estMs + 600);
+            window.speechSynthesis.speak(utter);
+          } catch (e) {
+            finishChunk();
+          }
+        };
+
+        speakSentence();
+      };
+
+      playNextTurn();
+    }
+
+    function speakLine(speaker, text, turnBadge = null) {
+      speakTurns([{ speaker, text, turnBadge }]);
+    }
+
+    // ============================================================================
+    // 4. PROCEDURAL TEXTURES (MIAMI TERRAZZO + ART DECO NEON SIGN)
+    // ============================================================================
+    function createTerrazzoTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512;
+      c.height = 512;
+      const ctx = c.getContext('2d');
+
+      ctx.fillStyle = '#f5ebe4';
+      ctx.fillRect(0, 0, 512, 512);
+
+      const flecks = ['#ff5e8a', '#00bfa6', '#d4a373', '#23203d', '#ffb703'];
+      for (let i = 0; i < 240; i++) {
+        ctx.fillStyle = flecks[i % flecks.length];
+        ctx.beginPath();
+        ctx.arc(Math.random() * 512, Math.random() * 512, 1.5 + Math.random() * 3.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Art Deco Brass Inlay Frame
+      ctx.strokeStyle = 'rgba(212, 163, 89, 0.72)';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(12, 12, 488, 488);
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(4, 4);
+      return tex;
+    }
+
+    function createNeonSignTexture() {
+      const c = document.createElement('canvas');
+      c.width = 1024;
+      c.height = 256;
+      const ctx = c.getContext('2d');
+
+      ctx.fillStyle = '#0d0921';
+      ctx.fillRect(0, 0, 1024, 256);
+
+      ctx.strokeStyle = '#ff5e8a';
+      ctx.lineWidth = 6;
+      ctx.strokeRect(18, 18, 988, 220);
+
+      ctx.strokeStyle = '#00f5d4';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(30, 30, 964, 196);
+
+      ctx.textAlign = 'center';
+      ctx.shadowColor = '#ff5e8a';
+      ctx.shadowBlur = 22;
+      ctx.fillStyle = '#ff8fab';
+      ctx.font = 'bold 54px "Space Grotesk", sans-serif';
+      ctx.fillText('MIAMI ART WEEK • DECO LOUNGE', 512, 118);
+
+      ctx.shadowColor = '#00f5d4';
+      ctx.shadowBlur = 16;
+      ctx.fillStyle = '#80ffea';
+      ctx.font = '600 29px "Inter", sans-serif';
+      ctx.fillText('AGIBOT A3 ULTRA • EMBODIED MIXOLOGY', 512, 178);
+
+      return new THREE.CanvasTexture(c);
+    }
+
+    // ============================================================================
+    // 5. INITIALIZE 3D SCENE, LIGHTING, MIAMI ART DECO BAR & AGIBOT A3 ULTRA
+    // ============================================================================
+    function initScene() {
+      const container = document.getElementById('canvas-container');
+      clock = new THREE.Clock();
+
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x120b29);
+      scene.fog = new THREE.FogExp2(0x160d33, 0.04);
+
+      camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 60);
+      camera.position.copy(currentCamPos);
+
+      renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.15;
+      container.appendChild(renderer.domElement);
+
+      setupLighting();
+      buildMiamiArtDecoBar();
+      buildAgibotA3Ultra();
+      buildInteractiveBarProps();
+      buildArtWeekPatrons();
+      buildLidarOverlayVisuals();
+
+      setupOrbitControls(renderer.domElement);
+      window.addEventListener('resize', onWindowResize);
+      updateHUD();
+    }
+
+    function setupLighting() {
+      const hemi = new THREE.HemisphereLight(0xff9ebb, 0x1b153b, 0.88);
+      scene.add(hemi);
+
+      const keySpot = new THREE.SpotLight(0xfff1d6, 1.85);
+      keySpot.position.set(1.2, 3.8, 2.4);
+      keySpot.angle = Math.PI / 4.2;
+      keySpot.penumbra = 0.55;
+      keySpot.castShadow = true;
+      keySpot.shadow.mapSize.width = 1024;
+      keySpot.shadow.mapSize.height = 1024;
+      keySpot.shadow.bias = -0.0005;
+      scene.add(keySpot);
+
+      const cyanRim = new THREE.PointLight(0x00f5d4, 1.45, 9);
+      cyanRim.position.set(-1.8, 2.1, -1.1);
+      scene.add(cyanRim);
+
+      const sunsetDir = new THREE.DirectionalLight(0xff5e8a, 1.15);
+      sunsetDir.position.set(-4.5, 2.4, -2.5);
+      scene.add(sunsetDir);
+
+      const backGlow = new THREE.PointLight(0xffb703, 1.25, 6);
+      backGlow.position.set(0, 1.8, -1.25);
+      scene.add(backGlow);
+
+      const sculptureLight = new THREE.PointLight(0x9b5de5, 1.25, 6);
+      sculptureLight.position.set(3.35, 1.9, -0.5);
+      scene.add(sculptureLight);
+    }
+
+    function buildMiamiArtDecoBar() {
+      const terrazzoTex = createTerrazzoTexture();
+
+      // 1. Reflective Terrazzo Floor
+      const floor = new THREE.Mesh(
+        new THREE.PlaneGeometry(18, 16),
+        new THREE.MeshStandardMaterial({ map: terrazzoTex, roughness: 0.22, metalness: 0.18 })
+      );
+      floor.rotation.x = -Math.PI / 2;
+      floor.receiveShadow = true;
+      scene.add(floor);
+
+      // 2. Curved Brass-and-Fluted-Gold Bar Counter (Countertop strictly y = 1.02m)
+      const barGroup = new THREE.Group();
+      scene.add(barGroup);
+
+      const brassMat = new THREE.MeshStandardMaterial({ color: 0xd4a359, roughness: 0.26, metalness: 0.86 });
+      const darkBaseMat = new THREE.MeshStandardMaterial({ color: 0x17142b, roughness: 0.4, metalness: 0.35 });
+      const marbleTopMat = new THREE.MeshStandardMaterial({
+        map: terrazzoTex,
+        color: 0xfff8f2,
+        roughness: 0.16,
+        metalness: 0.12
+      });
+
+      const barBase = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.96, 0.72), darkBaseMat);
+      barBase.position.set(0, 0.48, 0.58);
+      barBase.castShadow = true;
+      barBase.receiveShadow = true;
+      barGroup.add(barBase);
+
+      // Curved Art Deco End Wings
+      [-2.6, 2.6].forEach((wx) => {
+        const wingBase = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.96, 20), darkBaseMat);
+        wingBase.position.set(wx, 0.48, 0.58);
+        barGroup.add(wingBase);
+
+        const wingTop = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.46, 0.06, 24), marbleTopMat);
+        wingTop.position.set(wx, 0.99, 0.58);
+        barGroup.add(wingTop);
+      });
+
+      // Vertical Fluted-Gold Art Deco Ribs
+      for (let x = -2.45; x <= 2.45; x += 0.22) {
+        const flute = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.88, 10), brassMat);
+        flute.position.set(x, 0.48, 0.95);
+        barGroup.add(flute);
+      }
+
+      // Brass Foot Rail
+      const footRail = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 5.4, 12), brassMat);
+      footRail.rotation.z = Math.PI / 2;
+      footRail.position.set(0, 0.16, 1.08);
+      barGroup.add(footRail);
+
+      // Polished Marble Bar Countertop (top surface at y = 1.02 m)
+      const counterTop = new THREE.Mesh(new THREE.BoxGeometry(5.25, 0.06, 0.92), marbleTopMat);
+      counterTop.position.set(0, 0.99, 0.58);
+      counterTop.castShadow = true;
+      counterTop.receiveShadow = true;
+      barGroup.add(counterTop);
+
+      const counterTrim = new THREE.Mesh(new THREE.BoxGeometry(5.29, 0.025, 0.96), brassMat);
+      counterTrim.position.set(0, 0.96, 0.58);
+      barGroup.add(counterTrim);
+
+      // Dual Under-Bar Cyan & Magenta Neon Strips
+      const cyanStrip = new THREE.Mesh(
+        new THREE.BoxGeometry(5.2, 0.018, 0.028),
+        new THREE.MeshBasicMaterial({ color: 0x00f5d4 })
+      );
+      cyanStrip.position.set(0, 0.93, 0.96);
+      barGroup.add(cyanStrip);
+
+      const magentaStrip = new THREE.Mesh(
+        new THREE.BoxGeometry(5.2, 0.014, 0.024),
+        new THREE.MeshBasicMaterial({ color: 0xff5e8a })
+      );
+      magentaStrip.position.set(0, 0.905, 0.955);
+      barGroup.add(magentaStrip);
+
+      // Recessed Glowing Ice Well behind counter
+      const iceWell = new THREE.Mesh(
+        new THREE.BoxGeometry(0.62, 0.028, 0.30),
+        new THREE.MeshStandardMaterial({ color: 0x90e0ef, roughness: 0.1, emissive: 0x0077b6, emissiveIntensity: 0.35 })
+      );
+      iceWell.position.set(-0.74, 1.01, 0.38);
+      barGroup.add(iceWell);
+
+      // 3. Backlit Art Deco Geometric Sunburst Back-Bar Shelves
+      const backBar = new THREE.Group();
+      backBar.position.set(0, 0, -1.45);
+      scene.add(backBar);
+
+      const archBacking = new THREE.Mesh(
+        new THREE.CylinderGeometry(2.3, 2.3, 0.12, 32, 1, false, 0, Math.PI),
+        new THREE.MeshStandardMaterial({ color: 0x16112e, roughness: 0.4, metalness: 0.5 })
+      );
+      archBacking.rotation.z = Math.PI / 2;
+      archBacking.rotation.y = Math.PI / 2;
+      archBacking.position.set(0, 1.4, -0.15);
+      backBar.add(archBacking);
+
+      const neonArch = new THREE.Mesh(
+        new THREE.TorusGeometry(2.26, 0.025, 10, 48, Math.PI),
+        new THREE.MeshBasicMaterial({ color: 0xff5e8a })
+      );
+      neonArch.position.set(0, 1.4, -0.07);
+      backBar.add(neonArch);
+
+      // Geometric Sunburst Brass Rays behind Shelves
+      for (let r = -4; r <= 4; r++) {
+        const ray = new THREE.Mesh(new THREE.BoxGeometry(0.02, 2.0, 0.02), brassMat);
+        ray.position.set(0, 1.4, -0.08);
+        ray.rotation.z = r * 0.28;
+        ray.position.x = -Math.sin(r * 0.28) * 1.0;
+        ray.position.y = 1.4 + Math.cos(r * 0.28) * 1.0;
+        backBar.add(ray);
+      }
+
+      const bottleColors = [0xff2a5f, 0x00f5d4, 0xffb703, 0x9b5de5, 0x38b000, 0xff6b35, 0x00bbf9];
+      [1.15, 1.65, 2.15].forEach((shelfY, sIdx) => {
+        const w = 3.8 - sIdx * 0.45;
+        const shelf = new THREE.Mesh(new THREE.BoxGeometry(w, 0.04, 0.36), brassMat);
+        shelf.position.set(0, shelfY, 0.08);
+        backBar.add(shelf);
+
+        const glow = new THREE.Mesh(
+          new THREE.BoxGeometry(w - 0.1, 0.02, 0.02),
+          new THREE.MeshBasicMaterial({ color: sIdx % 2 === 0 ? 0xffb703 : 0x00f5d4 })
+        );
+        glow.position.set(0, shelfY + 0.025, -0.08);
+        backBar.add(glow);
+
+        const count = 9 - sIdx * 2;
+        for (let b = 0; b < count; b++) {
+          const bx = -((count - 1) * 0.34) / 2 + b * 0.34;
+          const col = bottleColors[(b + sIdx * 2) % bottleColors.length];
+          const bottle = createBottleMesh(col, 0.24 + (b % 2) * 0.04);
+          bottle.position.set(bx, shelfY + 0.02, 0.08);
+          backBar.add(bottle);
+        }
+      });
+
+      // High Miami Art Week Neon Sign (y = 3.35 m, well clear of robot head)
+      const signMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(3.2, 0.8),
+        new THREE.MeshBasicMaterial({ map: createNeonSignTexture() })
+      );
+      signMesh.position.set(0, 3.35, -1.55);
+      scene.add(signMesh);
+
+      // 4. Arched Oceanfront Terrace Windows + Sunset Horizon + Swaying Palms
+      buildOceanfrontTerrace();
+
+      // 5. Rotating Kinetic Neon Art Week Sculpture
+      buildKineticSculpture();
+    }
+
+    function createBottleMesh(colorHex, height = 0.26) {
+      const group = new THREE.Group();
+      const glassMat = new THREE.MeshStandardMaterial({
+        color: colorHex,
+        emissive: colorHex,
+        emissiveIntensity: 0.35,
+        roughness: 0.15,
+        metalness: 0.1,
+        transparent: true,
+        opacity: 0.88
+      });
+
+      const body = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.042, height * 0.65, 14), glassMat);
+      body.position.y = (height * 0.65) / 2;
+      group.add(body);
+
+      const shoulder = new THREE.Mesh(new THREE.SphereGeometry(0.038, 14, 10), glassMat);
+      shoulder.position.y = height * 0.65;
+      group.add(shoulder);
+
+      const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.018, height * 0.3, 12), glassMat);
+      neck.position.y = height * 0.82;
+      group.add(neck);
+
+      const cap = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.016, 0.016, 0.025, 12),
+        new THREE.MeshStandardMaterial({ color: 0xd4a359, metalness: 0.85, roughness: 0.2 })
+      );
+      cap.position.y = height * 0.98;
+      group.add(cap);
+
+      return group;
+    }
+
+    function buildOceanfrontTerrace() {
+      const skyCanvas = document.createElement('canvas');
+      skyCanvas.width = 512;
+      skyCanvas.height = 256;
+      const ctx = skyCanvas.getContext('2d');
+      const grad = ctx.createLinearGradient(0, 0, 0, 256);
+      grad.addColorStop(0.0, '#12092b');
+      grad.addColorStop(0.45, '#4c1d57');
+      grad.addColorStop(0.75, '#ff5e8a');
+      grad.addColorStop(0.92, '#ffb703');
+      grad.addColorStop(1.0, '#0077b6');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 512, 256);
+
+      // Warm Miami Sunset Sun Disc
+      ctx.fillStyle = 'rgba(255, 225, 130, 0.88)';
+      ctx.beginPath();
+      ctx.arc(210, 174, 38, 0, Math.PI * 2);
+      ctx.fill();
+
+      const skyWall = new THREE.Mesh(
+        new THREE.PlaneGeometry(16, 8),
+        new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(skyCanvas) })
+      );
+      skyWall.position.set(-5.2, 2.6, -2.5);
+      skyWall.rotation.y = Math.PI / 3.2;
+      scene.add(skyWall);
+
+      // Arched Art Deco Window Mullions
+      const frameMat = new THREE.MeshStandardMaterial({ color: 0x16122b, metalness: 0.65, roughness: 0.3 });
+      [-3.8, -2.2, -0.6].forEach((zPos) => {
+        const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.16, 4.6, 0.18), frameMat);
+        pillar.position.set(-4.3, 2.3, zPos);
+        scene.add(pillar);
+      });
+
+      const archHeader = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.24, 4.2), frameMat);
+      archHeader.position.set(-4.3, 4.1, -2.2);
+      scene.add(archHeader);
+
+      // Swaying Miami Beach Palm Trees
+      const palmMat = new THREE.MeshStandardMaterial({ color: 0x140c24, roughness: 0.8 });
+      [
+        { x: -4.8, z: -3.2, scale: 1.05 },
+        { x: -4.9, z: -1.4, scale: 0.92 },
+        { x: -4.7, z: 0.3, scale: 1.12 }
+      ].forEach((p, idx) => {
+        const palmGroup = new THREE.Group();
+        palmGroup.position.set(p.x, 0, p.z);
+        palmGroup.scale.setScalar(p.scale);
+
+        for (let s = 0; s < 6; s++) {
+          const seg = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.06 - s * 0.005, 0.075 - s * 0.005, 0.65, 8),
+            palmMat
+          );
+          seg.position.set(Math.sin(s * 0.22) * 0.25, 0.3 + s * 0.58, 0);
+          seg.rotation.z = -0.08 * s;
+          palmGroup.add(seg);
+        }
+
+        const crown = new THREE.Group();
+        crown.position.set(0.32, 3.65, 0);
+        for (let f = 0; f < 7; f++) {
+          const frond = new THREE.Mesh(new THREE.ConeGeometry(0.18, 1.35, 5), palmMat);
+          frond.rotation.z = Math.PI / 2.4;
+          frond.rotation.y = (f / 7) * Math.PI * 2;
+          frond.position.set(Math.cos((f / 7) * Math.PI * 2) * 0.55, -0.15, Math.sin((f / 7) * Math.PI * 2) * 0.55);
+          crown.add(frond);
+        }
+        palmGroup.add(crown);
+        scene.add(palmGroup);
+        props.palmTrees.push({ crown, phase: idx * 1.4 });
+      });
+    }
+
+    function buildKineticSculpture() {
+      const group = new THREE.Group();
+      group.position.set(3.38, 0, -0.52);
+      scene.add(group);
+
+      const pedestal = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.36, 0.42, 1.05, 24),
+        new THREE.MeshStandardMaterial({ color: 0xf4ece6, roughness: 0.2, metalness: 0.15 })
+      );
+      pedestal.position.y = 0.525;
+      pedestal.castShadow = true;
+      group.add(pedestal);
+
+      const ring = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.39, 0.39, 0.06, 24),
+        new THREE.MeshStandardMaterial({ color: 0xd4a359, metalness: 0.85, roughness: 0.25 })
+      );
+      ring.position.y = 1.06;
+      group.add(ring);
+
+      const outer = new THREE.Mesh(
+        new THREE.TorusGeometry(0.42, 0.022, 12, 36),
+        new THREE.MeshStandardMaterial({ color: 0xff5e8a, emissive: 0xff5e8a, emissiveIntensity: 0.9 })
+      );
+      outer.position.y = 1.65;
+      group.add(outer);
+
+      const inner = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.24, 0),
+        new THREE.MeshStandardMaterial({
+          color: 0x00f5d4,
+          emissive: 0x00f5d4,
+          emissiveIntensity: 0.85,
+          roughness: 0.15,
+          metalness: 0.6
+        })
+      );
+      inner.position.y = 1.65;
+      group.add(inner);
+
+      props.artOuter = outer;
+      props.artInner = inner;
+    }
+
+    // ============================================================================
+    // 6. AGIBOT A3 ULTRA 3D HUMANOID BARTENDER (174 CM • UNOBSTRUCTED HEAD)
+    // ============================================================================
+    function buildAgibotA3Ultra() {
+      const root = new THREE.Group();
+      root.position.set(0, 0, -0.46);
+      scene.add(root);
+      robot.root = root;
+
+      const armorMat = new THREE.MeshStandardMaterial({ color: 0xeaf0f6, roughness: 0.24, metalness: 0.68 });
+      const carbonMat = new THREE.MeshStandardMaterial({ color: 0x1c2230, roughness: 0.48, metalness: 0.42 });
+      const cyanLedMat = new THREE.MeshBasicMaterial({ color: 0x00f5d4 });
+      const amberLedMat = new THREE.MeshBasicMaterial({ color: 0xffb703 });
+
+      robot.chestTrimMat = new THREE.MeshBasicMaterial({ color: 0x00f5d4 });
+      robot.waistLedMat = new THREE.MeshBasicMaterial({ color: 0x00f5d4 });
+
+      // Lower Pedestal Chassis & Pelvis
+      const baseCol = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.24, 0.74, 20), carbonMat);
+      baseCol.position.y = 0.37;
+      baseCol.castShadow = true;
+      root.add(baseCol);
+
+      const pelvis = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.17, 0.22, 20), armorMat);
+      pelvis.position.y = 0.72;
+      root.add(pelvis);
+
+      // 3-DoF Waist Joint (y = 0.84 m)
+      const waist = new THREE.Group();
+      waist.position.y = 0.84;
+      root.add(waist);
+      robot.waist = waist;
+
+      waist.add(new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.15, 0.12, 18), carbonMat));
+      const waistRing = new THREE.Mesh(new THREE.TorusGeometry(0.145, 0.008, 8, 28), robot.waistLedMat);
+      waistRing.rotation.x = Math.PI / 2;
+      waist.add(waistRing);
+
+      // Articulated Torso (y = 0.90 m to 1.40 m, cleanly above y = 1.02 m bar top)
+      const torso = new THREE.Group();
+      torso.position.y = 0.06;
+      waist.add(torso);
+      robot.torso = torso;
+
+      const chestCore = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.44, 0.24), armorMat);
+      chestCore.position.y = 0.24;
+      chestCore.castShadow = true;
+      torso.add(chestCore);
+
+      const chestFront = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.24, 0.06), armorMat);
+      chestFront.position.set(0, 0.31, 0.13);
+      torso.add(chestFront);
+
+      // LinkSoul Chest LED Trim
+      const chestTrim = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.016, 0.015), robot.chestTrimMat);
+      chestTrim.position.set(0, 0.21, 0.162);
+      torso.add(chestTrim);
+
+      // Chest EmbodiedAI RGB-D Module
+      const rgbdBox = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.055, 0.04), carbonMat);
+      rgbdBox.position.set(0, 0.35, 0.165);
+      torso.add(rgbdBox);
+
+      [-0.038, 0.038].forEach((lx) => {
+        const lens = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.015, 0.015, 0.015, 14),
+          new THREE.MeshBasicMaterial({ color: 0x00bbf9 })
+        );
+        lens.rotation.x = Math.PI / 2;
+        lens.position.set(lx, 0.35, 0.185);
+        torso.add(lens);
+      });
+
+      // Dual 1,152 Wh Hot-Swappable Battery Packs on Rear/Side Waist-Torso
+      const batLeft = createBatteryPack(true);
+      batLeft.position.set(-0.21, 0.21, -0.05);
+      torso.add(batLeft);
+      robot.batteryLeft = batLeft;
+
+      const batRight = createBatteryPack(false);
+      batRight.position.set(0.21, 0.21, -0.05);
+      torso.add(batRight);
+      robot.batteryRight = batRight;
+
+      // 360° Spinning LiDAR Ring mounted cleanly on Rear Collar (z = -0.07 behind neck so head/face is 100% unobstructed)
+      const lidarCollar = new THREE.Mesh(new THREE.CylinderGeometry(0.066, 0.074, 0.036, 20), carbonMat);
+      lidarCollar.position.set(0, 0.48, -0.07);
+      torso.add(lidarCollar);
+
+      const lidarRing = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.006, 8, 28), cyanLedMat);
+      lidarRing.rotation.x = Math.PI / 2;
+      lidarRing.position.set(0, 0.492, -0.07);
+      torso.add(lidarRing);
+      robot.lidarRing = lidarRing;
+
+      const lidarSpinner = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.018, 12), amberLedMat);
+      lidarSpinner.position.set(0, 0.505, -0.07);
+      torso.add(lidarSpinner);
+      robot.lidarSpinner = lidarSpinner;
+
+      // Sleek Humanoid Head (y = 1.46 m to 1.74 m) with Expressive Curved OLED Visor
+      const headGroup = new THREE.Group();
+      headGroup.position.set(0, 0.56, 0.04);
+      torso.add(headGroup);
+      robot.headGroup = headGroup;
+
+      headGroup.add(new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.06, 0.08, 14), carbonMat));
+
+      const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.124, 24, 20), armorMat);
+      helmet.scale.set(0.92, 1.12, 0.98);
+      helmet.position.set(0, 0.14, -0.006);
+      helmet.castShadow = true;
+      headGroup.add(helmet);
+
+      const vCanvas = document.createElement('canvas');
+      vCanvas.width = 256;
+      vCanvas.height = 128;
+      robot.visorCanvas = vCanvas;
+      robot.visorCtx = vCanvas.getContext('2d');
+      robot.visorTex = new THREE.CanvasTexture(vCanvas);
+
+      const visorGeo = new THREE.CylinderGeometry(0.123, 0.116, 0.14, 28, 1, true, -Math.PI * 0.40, Math.PI * 0.80);
+      const visorMesh = new THREE.Mesh(visorGeo, new THREE.MeshBasicMaterial({ map: robot.visorTex }));
+      visorMesh.position.set(0, 0.14, 0.014);
+      headGroup.add(visorMesh);
+
+      [-0.118, 0.118].forEach((ex) => {
+        const ear = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.022, 16), amberLedMat);
+        ear.rotation.z = Math.PI / 2;
+        ear.position.set(ex, 0.14, 0);
+        headGroup.add(ear);
+      });
+
+      // Dual 7-DoF Arms & 20-DoF Tactile OmniHands
+      buildRobotArm(torso, 'right', -0.25, armorMat, carbonMat, cyanLedMat);
+      buildRobotArm(torso, 'left', 0.25, armorMat, carbonMat, cyanLedMat);
+    }
+
+    function createBatteryPack(isLeft) {
+      const pack = new THREE.Group();
+      pack.add(
+        new THREE.Mesh(
+          new THREE.BoxGeometry(0.065, 0.24, 0.16),
+          new THREE.MeshStandardMaterial({ color: 0x202738, roughness: 0.35, metalness: 0.65 })
+        )
+      );
+
+      const plate = new THREE.Mesh(
+        new THREE.BoxGeometry(0.012, 0.20, 0.13),
+        new THREE.MeshStandardMaterial({ color: 0xd8e2ec, roughness: 0.25, metalness: 0.8 })
+      );
+      plate.position.x = isLeft ? -0.034 : 0.034;
+      pack.add(plate);
+
+      for (let i = 0; i < 4; i++) {
+        const bar = new THREE.Mesh(
+          new THREE.BoxGeometry(0.015, 0.026, 0.06),
+          new THREE.MeshBasicMaterial({ color: 0x00f5d4 })
+        );
+        bar.position.set(isLeft ? -0.038 : 0.038, -0.065 + i * 0.042, 0);
+        pack.add(bar);
+        robot.batteryBars.push(bar);
+      }
+      return pack;
+    }
+
+    function buildRobotArm(torso, side, shoulderX, armorMat, carbonMat, cyanLedMat) {
+      const arm = side === 'right' ? robot.rightArm : robot.leftArm;
+
+      const shoulder = new THREE.Group();
+      shoulder.position.set(shoulderX, 0.41, 0.02);
+      torso.add(shoulder);
+      arm.shoulder = shoulder;
+
+      shoulder.add(new THREE.Mesh(new THREE.SphereGeometry(0.068, 16, 14), carbonMat));
+      shoulder.add(new THREE.Mesh(new THREE.SphereGeometry(0.074, 16, 14, 0, Math.PI * 2, 0, Math.PI * 0.6), armorMat));
+
+      const upperArm = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.042, 0.26, 14), armorMat);
+      upperArm.position.y = -0.14;
+      upperArm.castShadow = true;
+      shoulder.add(upperArm);
+
+      const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.20, 0.092), cyanLedMat);
+      stripe.position.y = -0.14;
+      shoulder.add(stripe);
+
+      const elbow = new THREE.Group();
+      elbow.position.set(0, -0.28, 0);
+      shoulder.add(elbow);
+      arm.elbow = elbow;
+
+      elbow.add(new THREE.Mesh(new THREE.SphereGeometry(0.046, 14, 12), carbonMat));
+
+      const forearm = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.034, 0.24, 14), armorMat);
+      forearm.position.y = -0.13;
+      forearm.castShadow = true;
+      elbow.add(forearm);
+
+      const wrist = new THREE.Group();
+      wrist.position.set(0, -0.26, 0);
+      elbow.add(wrist);
+      arm.wrist = wrist;
+
+      wrist.add(new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.03, 14), carbonMat));
+
+      const palm = new THREE.Mesh(new THREE.BoxGeometry(0.072, 0.082, 0.028), armorMat);
+      palm.position.set(0, -0.055, 0);
+      wrist.add(palm);
+
+      // 5 Articulated Fingers with Glowing Tactile Fingertip Sensors
+      for (let f = 0; f < 5; f++) {
+        const fg = new THREE.Group();
+        if (f === 0) {
+          fg.position.set(side === 'right' ? 0.042 : -0.042, -0.045, 0.015);
+          fg.rotation.z = side === 'right' ? -0.55 : 0.55;
+        } else {
+          fg.position.set(-0.027 + (f - 1) * 0.018, -0.096, 0);
+        }
+
+        const phalanx = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.006, 0.052, 8), carbonMat);
+        phalanx.position.y = -0.026;
+        fg.add(phalanx);
+
+        const tipMat = new THREE.MeshBasicMaterial({ color: 0x00f5d4 });
+        const tip = new THREE.Mesh(new THREE.SphereGeometry(0.0075, 8, 8), tipMat);
+        tip.position.y = -0.054;
+        fg.add(tip);
+
+        wrist.add(fg);
+        arm.fingers.push(fg);
+        arm.tipMats.push(tipMat);
+      }
+
+      shoulder.rotation.x = -0.35;
+      shoulder.rotation.z = side === 'right' ? -0.14 : 0.14;
+      elbow.rotation.x = -0.85;
+    }
+
+    // ============================================================================
+    // 7. INTERACTIVE COCKTAIL PROPS, GLASSWARE & ART WEEK PATRONS
+    // ============================================================================
+    function buildInteractiveBarProps() {
+      // Boston Cocktail Shaker on y = 1.02m bar counter
+      const shaker = new THREE.Group();
+      shaker.position.set(-0.32, 1.02, 0.44);
+      scene.add(shaker);
+      props.shaker = shaker;
+
+      const chromeMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.12, metalness: 0.94 });
+      const brassMat = new THREE.MeshStandardMaterial({ color: 0xd4a359, roughness: 0.22, metalness: 0.88 });
+
+      const tin = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.036, 0.17, 20), chromeMat);
+      tin.position.y = 0.085;
+      tin.castShadow = true;
+      shaker.add(tin);
+
+      const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.046, 0.065, 20), brassMat);
+      cap.position.y = 0.20;
+      shaker.add(cap);
+
+      // Spirit Pour Bottle
+      const pourBottle = createBottleMesh(0xff2a5f, 0.28);
+      pourBottle.position.set(-0.18, 1.02, 0.34);
+      scene.add(pourBottle);
+      props.pourBottle = pourBottle;
+
+      // Flair Toss Bottle
+      const flairBottle = createBottleMesh(0x00f5d4, 0.28);
+      flairBottle.position.set(-0.46, 1.02, 0.36);
+      scene.add(flairBottle);
+      props.flairBottle = flairBottle;
+
+      // Chilled Crystal Cocktail Coupe Glass
+      const glass = new THREE.Group();
+      glass.position.set(0.16, 1.02, 0.48);
+      scene.add(glass);
+      props.activeGlass = glass;
+
+      const crystalMat = new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        roughness: 0.08,
+        metalness: 0.1,
+        transparent: true,
+        opacity: 0.44
+      });
+
+      const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.048, 0.008, 20), crystalMat);
+      foot.position.y = 0.004;
+      glass.add(foot);
+
+      const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.009, 0.075, 14), crystalMat);
+      stem.position.y = 0.045;
+      glass.add(stem);
+
+      const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.032, 0.085, 24, 1, true), crystalMat);
+      bowl.position.y = 0.125;
+      glass.add(bowl);
+
+      // Rising Cocktail Liquid Mesh
+      const liqMat = new THREE.MeshStandardMaterial({
+        color: 0xff2a5f,
+        emissive: 0xff1e56,
+        emissiveIntensity: 0.55,
+        roughness: 0.12,
+        transparent: true,
+        opacity: 0.9
+      });
+      const liquidMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.033, 0.065, 22), liqMat);
+      liquidMesh.position.y = 0.118;
+      liquidMesh.scale.set(0.1, 0.01, 0.1);
+      liquidMesh.visible = false;
+      glass.add(liquidMesh);
+      props.liquidMesh = liquidMesh;
+
+      // Citrus / Lime Rim Garnish
+      const garnish = new THREE.Mesh(
+        new THREE.TorusGeometry(0.022, 0.006, 8, 18),
+        new THREE.MeshStandardMaterial({ color: 0xff9f1c, emissive: 0xff7b00, emissiveIntensity: 0.45 })
+      );
+      garnish.position.set(0.045, 0.168, 0);
+      garnish.rotation.y = 0.5;
+      garnish.visible = false;
+      glass.add(garnish);
+      props.garnishMesh = garnish;
+
+      // Luminous Liquid Pour Stream
+      const stream = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.006, 0.009, 0.36, 10),
+        new THREE.MeshBasicMaterial({ color: 0xff2a5f, transparent: true, opacity: 0.85 })
+      );
+      stream.visible = false;
+      scene.add(stream);
+      props.pourStream = stream;
+    }
+
+    function buildArtWeekPatrons() {
+      const brassMat = new THREE.MeshStandardMaterial({ color: 0xd4a359, metalness: 0.85, roughness: 0.25 });
+
+      PATRONS_DATA.forEach((pData, idx) => {
+        const stool = new THREE.Group();
+        stool.position.set(pData.x, 0, pData.z);
+        scene.add(stool);
+
+        const ped = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.22, 0.72, 16), brassMat);
+        ped.position.y = 0.36;
+        stool.add(ped);
+
+        const footRing = new THREE.Mesh(new THREE.TorusGeometry(0.20, 0.014, 8, 24), brassMat);
+        footRing.rotation.x = Math.PI / 2;
+        footRing.position.y = 0.24;
+        stool.add(footRing);
+
+        const cushion = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.22, 0.21, 0.09, 22),
+          new THREE.MeshStandardMaterial({
+            color: idx === 0 ? 0xd9468f : idx === 1 ? 0x008080 : 0x5a189a,
+            roughness: 0.75
+          })
+        );
+        cushion.position.y = 0.74;
+        cushion.castShadow = true;
+        stool.add(cushion);
+
+        // Stylized 3D Patron
+        const patron = new THREE.Group();
+        patron.position.set(pData.x, 0.78, pData.z);
+        patron.rotation.y = pData.rotY;
+        scene.add(patron);
+
+        const skinMat = new THREE.MeshStandardMaterial({
+          color: idx === 0 ? 0xf1c27d : idx === 1 ? 0xc68642 : 0xe0ac69,
+          roughness: 0.45
+        });
+
+        const torsoMat = new THREE.MeshStandardMaterial({
+          color: idx === 0 ? 0x16161d : idx === 1 ? 0xff6b6b : 0x3a0ca3,
+          roughness: 0.38,
+          metalness: idx === 2 ? 0.55 : 0.1
+        });
+        const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.15, 0.48, 16), torsoMat);
+        torso.position.y = 0.24;
+        torso.castShadow = true;
+        patron.add(torso);
+
+        if (idx === 0) {
+          const lapel = new THREE.Mesh(
+            new THREE.BoxGeometry(0.12, 0.42, 0.29),
+            new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.3 })
+          );
+          lapel.position.set(0.05, 0.24, 0.01);
+          patron.add(lapel);
+        } else if (idx === 2) {
+          const neonCollar = new THREE.Mesh(
+            new THREE.TorusGeometry(0.145, 0.01, 8, 24),
+            new THREE.MeshBasicMaterial({ color: 0x00f5d4 })
+          );
+          neonCollar.rotation.x = Math.PI / 2;
+          neonCollar.position.y = 0.46;
+          patron.add(neonCollar);
+        }
+
+        const headGroup = new THREE.Group();
+        headGroup.position.set(0, 0.58, 0);
+        patron.add(headGroup);
+
+        headGroup.add(new THREE.Mesh(new THREE.SphereGeometry(0.115, 18, 16), skinMat));
+
+        const hair = new THREE.Mesh(
+          new THREE.SphereGeometry(0.122, 18, 14, 0, Math.PI * 2, 0, Math.PI * 0.62),
+          new THREE.MeshStandardMaterial({
+            color: idx === 0 ? 0x111116 : idx === 1 ? 0x2b1d12 : 0x00bbf9,
+            roughness: 0.5
+          })
+        );
+        hair.rotation.x = -0.22;
+        headGroup.add(hair);
+
+        if (idx === 0) {
+          const shades = new THREE.Mesh(
+            new THREE.BoxGeometry(0.21, 0.055, 0.04),
+            new THREE.MeshStandardMaterial({ color: 0x09090b, roughness: 0.1, metalness: 0.8 })
+          );
+          shades.position.set(0, 0.01, 0.11);
+          headGroup.add(shades);
+        } else if (idx === 2) {
+          const visor = new THREE.Mesh(
+            new THREE.BoxGeometry(0.22, 0.048, 0.045),
+            new THREE.MeshBasicMaterial({ color: 0xff5e8a })
+          );
+          visor.position.set(0, 0.015, 0.11);
+          headGroup.add(visor);
+        }
+
+        const rightArm = new THREE.Group();
+        rightArm.position.set(-0.17, 0.42, 0);
+        patron.add(rightArm);
+        const rLimb = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.032, 0.36, 12), torsoMat);
+        rLimb.position.y = -0.16;
+        rightArm.add(rLimb);
+        rightArm.rotation.x = -0.45;
+
+        const leftArm = new THREE.Group();
+        leftArm.position.set(0.17, 0.42, 0);
+        patron.add(leftArm);
+        const lLimb = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.032, 0.36, 12), torsoMat);
+        lLimb.position.y = -0.16;
+        leftArm.add(lLimb);
+        leftArm.rotation.x = -0.35;
+
+        props.patrons.push({
+          group: patron,
+          head: headGroup,
+          rightArm,
+          leftArm,
+          baseY: 0.78,
+          phase: idx * 2.1
+        });
+      });
+    }
+
+    function buildLidarOverlayVisuals() {
+      for (let i = 0; i < 3; i++) {
+        const mat = new THREE.MeshBasicMaterial({
+          color: 0x00f5d4,
+          side: THREE.DoubleSide,
+          transparent: true,
+          opacity: 0
+        });
+        const ring = new THREE.Mesh(new THREE.RingGeometry(0.25, 0.28, 48), mat);
+        ring.rotation.x = -Math.PI / 2;
+        ring.position.set(0, 1.38, -0.53);
+        ring.visible = false;
+        scene.add(ring);
+        props.lidarRings.push({ mesh: ring, mat, offset: i * 0.33 });
+      }
+
+      [props.shaker, props.activeGlass, props.pourBottle, ...props.patrons.map((p) => p.group)].forEach((obj) => {
+        if (!obj) return;
+        const box = new THREE.BoxHelper(obj, 0x00f5d4);
+        box.visible = false;
+        scene.add(box);
+        props.boundingBoxes.push(box);
+      });
+    }
+
+    // ============================================================================
+    // 8. ANIMATED CURVED OLED VISOR DISPLAY (EYES + LIVE AUDIO WAVEFORM)
+    // ============================================================================
+    function updateVisorDisplay(elapsed) {
+      const ctx = robot.visorCtx;
+      if (!ctx) return;
+
+      ctx.fillStyle = '#050814';
+      ctx.fillRect(0, 0, 256, 128);
+
+      ctx.strokeStyle = 'rgba(0, 245, 212, 0.3)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(6, 6, 244, 116);
+
+      const order = COCKTAIL_MENU[state.orderIndex];
+      const patron = PATRONS_DATA[order.patronIndex];
+      const lookX = Math.max(-10, Math.min(10, patron.x * 5.5));
+      const isBlinking = (elapsed % 4.2) > 4.02;
+      const accent = state.swappingBattery ? '#ffb703' : '#00f5d4';
+
+      ctx.shadowColor = accent;
+      ctx.shadowBlur = 14;
+      ctx.fillStyle = accent;
+
+      [-46, 46].forEach((offset) => {
+        const cx = 128 + offset + lookX;
+        const cy = 48;
+
+        if (state.celebratingPatron >= 0) {
+          ctx.strokeStyle = '#00f5d4';
+          ctx.lineWidth = 5;
+          ctx.beginPath();
+          ctx.arc(cx, cy + 6, 15, Math.PI * 1.15, Math.PI * 1.85);
+          ctx.stroke();
+        } else if (isBlinking) {
+          ctx.fillRect(cx - 16, cy - 2, 32, 4);
+        } else {
+          ctx.beginPath();
+          ctx.arc(cx, cy, 15, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(cx - 4, cy - 4, 4, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = accent;
+        }
+      });
+
+      const speaking =
+        (state.lastSpeaker === 'agibot' && (state.isSpeaking || state.voiceTimer > 0)) ||
+        state.animatingAction;
+
+      if (robot.chestTrimMat && robot.waistLedMat) {
+        const hex = speaking ? (Math.sin(elapsed * 18) > 0 ? 0x00f5d4 : 0xff5e8a) : 0x00f5d4;
+        robot.chestTrimMat.color.setHex(hex);
+        robot.waistLedMat.color.setHex(hex);
+      }
+
+      const barCount = 19;
+      for (let i = 0; i < barCount; i++) {
+        const dist = Math.abs(i - (barCount - 1) / 2) / ((barCount - 1) / 2);
+        const env = 1 - dist * 0.65;
+        const wave = speaking
+          ? Math.abs(Math.sin(elapsed * 16 + i * 0.75)) * 24 * env + 4
+          : Math.abs(Math.sin(elapsed * 3 + i * 0.5)) * 4 * env + 2;
+
+        ctx.fillStyle = i % 2 === 0 ? '#00f5d4' : '#ff5e8a';
+        ctx.fillRect(48 + i * 8.5, 96 - wave / 2, 4.5, wave);
+      }
+
+      robot.visorTex.needsUpdate = true;
+    }
+
+    // ============================================================================
+    // 9. 4-STEP MIXOLOGY WORKFLOW, HOT-SWAP & SECONDARY INTERACTIONS
+    // ============================================================================
+    function handleMainMixologyStep() {
+      unlockAudioAndSpeech();
+      if (state.animatingAction || state.swappingBattery) return;
+
+      const order = COCKTAIL_MENU[state.orderIndex];
+
+      if (state.step === 0) {
+        // Step 1: Accept Order
+        state.step = 1;
+        playSfx('chime');
+        drainBattery(2);
+        updateHUD();
+        speakLine('agibot', getNextQuip('accept'));
+      } else if (state.step === 1) {
+        // Step 2: Precision Pour
+        state.animatingAction = true;
+        state.actionProgress = 0;
+        setTimeout(() => playSfx('pour'), 220);
+        drainBattery(4);
+        speakLine('agibot', getNextQuip('pour'));
+      } else if (state.step === 2) {
+        // Step 3: LinkCraft Flair Spin
+        state.animatingAction = true;
+        state.actionProgress = 0;
+        setTimeout(() => playSfx('shaker'), 200);
+        drainBattery(5);
+        speakLine('agibot', getNextQuip('flair'));
+      } else if (state.step === 3) {
+        // Step 4: Garnish & Serve
+        state.animatingAction = true;
+        state.actionProgress = 0;
+        drainBattery(3);
+        speakLine('agibot', order.serveSpeech);
+      } else if (state.step === 4) {
+        // Advance to Next Art Week Guest
+        advanceToNextGuest();
+      }
+    }
+
+    function advanceToNextGuest() {
+      state.orderIndex = (state.orderIndex + 1) % COCKTAIL_MENU.length;
+      state.step = 0;
+      state.celebratingPatron = -1;
+
+      props.activeGlass.position.set(0.16, 1.02, 0.48);
+      props.liquidMesh.visible = false;
+      props.liquidMesh.scale.set(0.1, 0.01, 0.1);
+      props.garnishMesh.visible = false;
+      props.pourBottle.position.set(-0.18, 1.02, 0.34);
+      props.pourBottle.rotation.set(0, 0, 0);
+      props.flairBottle.position.set(-0.46, 1.02, 0.36);
+      props.flairBottle.rotation.set(0, 0, 0);
+      props.shaker.position.set(-0.32, 1.02, 0.44);
+      props.shaker.rotation.set(0, 0, 0);
+
+      const nextOrder = COCKTAIL_MENU[state.orderIndex];
+      const nextPatron = PATRONS_DATA[nextOrder.patronIndex];
+      updateHUD();
+      showToast(`Welcoming ${nextPatron.name}`, nextPatron.role);
+
+      speakTurns([
+        { speaker: 'agibot', text: nextPatron.introRobot, turnBadge: 'INTRO 1/2' },
+        { speaker: nextOrder.patronIndex, text: `${nextPatron.introGuest} ${nextOrder.patronOrderSpeech}`, turnBadge: 'INTRO 2/2' }
+      ]);
+    }
+
+    function triggerGuestIntro() {
+      unlockAudioAndSpeech();
+      const order = COCKTAIL_MENU[state.orderIndex];
+      const patron = PATRONS_DATA[order.patronIndex];
+      playSfx('chime');
+      showToast(`Introducing ${patron.name}`, patron.role);
+      speakTurns([
+        { speaker: 'agibot', text: patron.introRobot, turnBadge: 'INTRO 1/2' },
+        { speaker: order.patronIndex, text: patron.introGuest, turnBadge: 'INTRO 2/2' }
+      ]);
+    }
+
+    function triggerArtWeekQuip() {
+      unlockAudioAndSpeech();
+      playSfx('chime');
+      speakLine('agibot', getNextQuip('banter'), 'ART WEEK');
+    }
+
+    function triggerHotSwap() {
+      unlockAudioAndSpeech();
+      if (state.swappingBattery) return;
+      state.swappingBattery = true;
+      state.swapProgress = 0;
+      playSfx('hotswap');
+      speakLine('agibot', getNextQuip('hotswap'), 'HOT-SWAP');
+      showToast('1,152 Wh Battery Hot-Swap', 'Ejecting depleted cell • Locking fresh pack');
+    }
+
+    function toggleLidarPOV(force) {
+      unlockAudioAndSpeech();
+      state.lidarActive = typeof force === 'boolean' ? force : !state.lidarActive;
+      document.getElementById('btn-lidar').classList.toggle('active-cyan', state.lidarActive);
+      document.getElementById('lidar-telemetry-strip').classList.toggle('hidden', !state.lidarActive);
+
+      if (state.lidarActive) {
+        playSfx('chime');
+        showToast('EmbodiedAI Vision Active', '360° LiDAR • RGB-D Depth • UWB ±1 cm');
+        if (!state.animatingAction) speakLine('agibot', getNextQuip('lidar'), 'LIDAR POV');
+      }
+    }
+
+    function cycleCameraPreset() {
+      unlockAudioAndSpeech();
+      state.camPresetIdx = (state.camPresetIdx + 1) % CAMERA_PRESET_KEYS.length;
+      const key = CAMERA_PRESET_KEYS[state.camPresetIdx];
+      const preset = CAMERA_PRESETS[key];
+      state.orbitYaw = 0;
+      state.orbitPitch = 0;
+      state.orbitZoom = 1.0;
+
+      document.getElementById('camera-preset-label').textContent = preset.label;
+      showToast(`Camera: ${preset.label}`, 'Drag to orbit • Pinch or scroll to zoom');
+    }
+
+    function toggleSpecsDrawer(open) {
+      unlockAudioAndSpeech();
+      const modal = document.getElementById('specs-modal');
+      if (open) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      } else {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function toggleSound() {
+      state.audioEnabled = !state.audioEnabled;
+      document.getElementById('icon-audio-on').classList.toggle('hidden', !state.audioEnabled);
+      document.getElementById('icon-audio-off').classList.toggle('hidden', state.audioEnabled);
+      if (state.audioEnabled) {
+        unlockAudioAndSpeech();
+        setAmbientMusicDucked(false);
+        if (state.lastSequence.length) speakTurns(state.lastSequence);
+      } else {
+        speechRunToken++;
+        clearTimeout(speechFallbackTimer);
+        try {
+          if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        } catch (e) {}
+        state.isSpeaking = false;
+        state.voiceTimer = 0;
+        setAmbientMusicDucked(true);
+      }
+    }
+
+    function drainBattery(amt) {
+      state.batteryLevel = Math.max(8, state.batteryLevel - amt);
+      updateBatteryHUD();
+    }
+
+    function updateBatteryHUD() {
+      document.getElementById('battery-pct-label').textContent = `${state.batteryLevel}%`;
+      const low = state.batteryLevel <= 28;
+      document.getElementById('btn-battery-top').classList.toggle('pulse-warning', low);
+      document.getElementById('btn-hotswap').classList.toggle('pulse-warning', low);
+
+      const litBars = Math.ceil((state.batteryLevel / 100) * 4);
+      const col = state.batteryLevel > 40 ? 0x00f5d4 : state.batteryLevel > 20 ? 0xffb703 : 0xff4d6d;
+      robot.batteryBars.forEach((bar, i) => {
+        bar.material.color.setHex((i % 4) < litBars ? col : 0x1e293b);
+      });
+    }
+
+    let toastTimer = null;
+    function showToast(title, sub) {
+      const el = document.getElementById('toast-banner');
+      document.getElementById('toast-title').textContent = title;
+      document.getElementById('toast-sub').textContent = sub;
+      el.classList.remove('opacity-0', 'scale-95');
+      el.classList.add('opacity-100', 'scale-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove('opacity-100', 'scale-100');
+        el.classList.add('opacity-0', 'scale-95');
+      }, 2400);
+    }
+
+    function updateHUD() {
+      const order = COCKTAIL_MENU[state.orderIndex];
+      const patron = PATRONS_DATA[order.patronIndex];
+
+      document.getElementById('patron-badge').textContent = patron.initials;
+      document.getElementById('patron-name').textContent = patron.name;
+      document.getElementById('cocktail-title').textContent = order.name;
+      document.getElementById('score-display').textContent = `$${state.tips} TIPS`;
+      document.getElementById('mobile-tips-pill').textContent = `$${state.tips} TIPS`;
+
+      const stepPill = document.getElementById('step-pill');
+      const iconEl = document.getElementById('main-action-icon');
+      const labelEl = document.getElementById('main-action-label');
+      const tactileEl = document.getElementById('tactile-status-text');
+
+      if (state.step === 0) {
+        stepPill.textContent = 'Step 1/4';
+        iconEl.textContent = '🎙️';
+        labelEl.textContent = '1. Accept Order';
+        tactileEl.textContent = '20-DoF OmniHand Ready';
+      } else if (state.step === 1) {
+        stepPill.textContent = 'Step 2/4';
+        iconEl.textContent = '🧪';
+        labelEl.textContent = '2. Precision Pour';
+        tactileEl.textContent = '20-DoF Bottle Grip Lock';
+      } else if (state.step === 2) {
+        stepPill.textContent = 'Step 3/4';
+        iconEl.textContent = '✨';
+        labelEl.textContent = '3. LinkCraft Flair Spin';
+        tactileEl.textContent = '700 TOPS Trajectory Lock';
+      } else if (state.step === 3) {
+        stepPill.textContent = 'Step 4/4';
+        iconEl.textContent = '🍸';
+        labelEl.textContent = '4. Garnish & Serve';
+        tactileEl.textContent = 'Crystal Stemware Force Lock';
+      } else {
+        stepPill.textContent = 'Served ✓';
+        iconEl.textContent = '🥂';
+        labelEl.textContent = 'Next Art Week Guest';
+        tactileEl.textContent = 'Delivery Verified (±1 cm)';
+      }
+    }
+
+    // ============================================================================
+    // 10. 3D ANIMATION UPDATES (ROBOT ARM KINEMATICS, HOT-SWAP, PARTICLES & CAMERA)
+    // ============================================================================
+    function setOmniHandGrip(arm, curl, active) {
+      arm.fingers.forEach((f, idx) => {
+        f.rotation.x = idx === 0 ? curl * 0.55 : curl * 0.85;
+      });
+      arm.tipMats.forEach((m) => m.color.setHex(active ? 0xffb703 : 0x00f5d4));
+    }
+
+    function spawnSparkle(x, y, z, colorHex) {
+      const geo = new THREE.OctahedronGeometry(0.018, 0);
+      const mat = new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 1 });
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.position.set(x, y, z);
+      scene.add(mesh);
+      props.particles.push({
+        mesh,
+        mat,
+        vx: (Math.random() - 0.5) * 0.85,
+        vy: 0.45 + Math.random() * 0.85,
+        vz: (Math.random() - 0.5) * 0.85,
+        life: 1.0
+      });
+    }
+
+    function updateSimulation(dt, elapsed) {
+      const order = COCKTAIL_MENU[state.orderIndex];
+      const patron = PATRONS_DATA[order.patronIndex];
+
+      // Subtle breathing & rear-collar LiDAR rotation
+      robot.torso.position.y = 0.06 + Math.sin(elapsed * 2.1) * 0.011;
+      robot.lidarSpinner.rotation.y += dt * 7.5;
+
+      // Head gaze tracking active Art Week guest
+      const targetYaw = Math.max(-0.42, Math.min(0.42, patron.x * 0.25));
+      robot.headGroup.rotation.y += (targetYaw - robot.headGroup.rotation.y) * Math.min(1, dt * 4);
+      robot.headGroup.rotation.x = 0.03;
+
+      // Step-by-step Robotic Mixology Kinematics
+      if (!state.animatingAction) {
+        robot.rightArm.shoulder.rotation.x += (-0.38 - robot.rightArm.shoulder.rotation.x) * dt * 5;
+        robot.rightArm.shoulder.rotation.z += (-0.14 - robot.rightArm.shoulder.rotation.z) * dt * 5;
+        robot.rightArm.elbow.rotation.x += (-0.85 - robot.rightArm.elbow.rotation.x) * dt * 5;
+
+        robot.leftArm.shoulder.rotation.x += (-0.38 - robot.leftArm.shoulder.rotation.x) * dt * 5;
+        robot.leftArm.shoulder.rotation.z += (0.14 - robot.leftArm.shoulder.rotation.z) * dt * 5;
+        robot.leftArm.elbow.rotation.x += (-0.85 - robot.leftArm.elbow.rotation.x) * dt * 5;
+        robot.waist.rotation.y += (0 - robot.waist.rotation.y) * dt * 4;
+
+        setOmniHandGrip(robot.rightArm, 0.15, false);
+        setOmniHandGrip(robot.leftArm, 0.15, false);
+      } else {
+        const speed = state.step === 2 ? 0.52 : 0.64;
+        state.actionProgress = Math.min(1, state.actionProgress + dt * speed);
+        const t = state.actionProgress;
+
+        if (state.step === 1) {
+          // STEP 2: PRECISION POUR
+          const arc = Math.sin(t * Math.PI);
+          robot.waist.rotation.y = -0.12 * arc;
+          robot.rightArm.shoulder.rotation.x = -0.38 - 0.55 * arc;
+          robot.rightArm.shoulder.rotation.z = -0.14 + 0.28 * arc;
+          robot.rightArm.elbow.rotation.x = -0.85 + 0.35 * arc;
+          setOmniHandGrip(robot.rightArm, 0.78 * arc, arc > 0.2);
+
+          props.pourBottle.position.set(-0.18 + 0.24 * arc, 1.02 + 0.34 * arc, 0.34 + 0.14 * arc);
+          props.pourBottle.rotation.z = -1.95 * arc;
+
+          if (t > 0.24 && t < 0.84) {
+            props.pourStream.visible = true;
+            props.pourStream.material.color.setHex(order.liquidColor);
+            props.pourStream.position.set(0.15, 1.23, 0.48);
+
+            const fill = (t - 0.24) / 0.6;
+            props.liquidMesh.visible = true;
+            props.liquidMesh.material.color.setHex(order.liquidColor);
+            props.liquidMesh.material.emissive.setHex(order.emissiveColor);
+            props.liquidMesh.scale.set(0.65 + 0.35 * fill, Math.max(0.05, fill), 0.65 + 0.35 * fill);
+          } else {
+            props.pourStream.visible = false;
+          }
+
+          if (t >= 1) {
+            props.pourStream.visible = false;
+            props.pourBottle.position.set(-0.18, 1.02, 0.34);
+            props.pourBottle.rotation.set(0, 0, 0);
+            state.animatingAction = false;
+            state.step = 2;
+            updateHUD();
+          }
+        } else if (state.step === 2) {
+          // STEP 3: LINKCRAFT FLAIR SPIN (360° wrist & arm toss + Boston shaker)
+          const arc = Math.sin(t * Math.PI);
+          robot.waist.rotation.y = Math.sin(t * Math.PI * 2) * 0.18;
+
+          robot.leftArm.shoulder.rotation.x = -0.82 + Math.sin(t * 28) * 0.14;
+          robot.leftArm.elbow.rotation.x = -0.75 + Math.cos(t * 28) * 0.18;
+          setOmniHandGrip(robot.leftArm, 0.85, true);
+
+          props.shaker.position.set(-0.32, 1.02 + 0.25 * arc + Math.sin(t * 32) * 0.04, 0.44);
+          props.shaker.rotation.z = 0.42 * arc + Math.sin(t * 32) * 0.22;
+
+          robot.rightArm.shoulder.rotation.x = -0.38 - 0.65 * arc;
+          robot.rightArm.elbow.rotation.x = -0.85 + 0.45 * arc;
+          setOmniHandGrip(robot.rightArm, arc > 0.2 && arc < 0.8 ? 0.05 : 0.82, true);
+
+          props.flairBottle.position.set(-0.46 + Math.sin(t * Math.PI) * 0.12, 1.02 + arc * 0.92, 0.36);
+          props.flairBottle.rotation.x = t * Math.PI * 4;
+          props.flairBottle.rotation.z = t * Math.PI * 2;
+
+          if (Math.random() < 0.65) {
+            spawnSparkle(
+              props.flairBottle.position.x + (Math.random() - 0.5) * 0.14,
+              props.flairBottle.position.y + (Math.random() - 0.5) * 0.14,
+              props.flairBottle.position.z + (Math.random() - 0.5) * 0.14,
+              Math.random() > 0.5 ? 0x00f5d4 : 0xffb703
+            );
+          }
+
+          if (t >= 1) {
+            props.shaker.position.set(-0.32, 1.02, 0.44);
+            props.shaker.rotation.set(0, 0, 0);
+            props.flairBottle.position.set(-0.46, 1.02, 0.36);
+            props.flairBottle.rotation.set(0, 0, 0);
+            state.animatingAction = false;
+            state.step = 3;
+            updateHUD();
+          }
+        } else if (state.step === 3) {
+          // STEP 4: GARNISH & SERVE
+          if (t >= 0.32 && !props.garnishMesh.visible) {
+            props.garnishMesh.visible = true;
+            props.garnishMesh.material.color.setHex(order.garnishColor);
+            props.garnishMesh.material.emissive.setHex(order.garnishColor);
+          }
+
+          const slideT = Math.max(0, (t - 0.3) / 0.7);
+          const smooth = slideT * slideT * (3 - 2 * slideT);
+          const destX = patron.x * 0.88;
+          const destZ = 0.88;
+
+          props.activeGlass.position.set(0.16 + (destX - 0.16) * smooth, 1.02, 0.48 + (destZ - 0.48) * smooth);
+
+          const arc = Math.sin(t * Math.PI);
+          robot.waist.rotation.y = -patron.x * 0.22 * arc;
+          robot.rightArm.shoulder.rotation.x = -0.38 - 0.52 * arc;
+          robot.rightArm.shoulder.rotation.z = -0.14 - patron.x * 0.18 * arc;
+          robot.rightArm.elbow.rotation.x = -0.85 + 0.48 * arc;
+          setOmniHandGrip(robot.rightArm, 0.35, arc > 0.2);
+
+          if (t >= 1) {
+            state.animatingAction = false;
+            state.step = 4;
+            state.celebratingPatron = order.patronIndex;
+            state.celebrateTimer = 4.5;
+
+            const tipEarned = 25 * state.combo;
+            state.tips += tipEarned;
+            state.combo = Math.min(5, state.combo + 1);
+
+            playSfx('serve');
+            for (let i = 0; i < 20; i++) {
+              spawnSparkle(
+                patron.x + (Math.random() - 0.5) * 0.45,
+                1.45 + Math.random() * 0.35,
+                patron.z - 0.25 + (Math.random() - 0.5) * 0.35,
+                i % 2 === 0 ? 0xff5e8a : 0x00f5d4
+              );
+            }
+
+            showToast(`+$${tipEarned} VIP Tip • Served!`, `${patron.name} celebrates ${order.name}`);
+            updateHUD();
+            speakLine(order.patronIndex, order.patronReactionSpeech);
+          }
+        }
+      }
+
+      // Dual 1,152 Wh Hot-Swap Animation
+      if (state.swappingBattery) {
+        state.swapProgress += dt * 0.55;
+        const p = state.swapProgress;
+        if (p < 0.5) {
+          const e = p / 0.5;
+          robot.batteryRight.position.x = 0.21 + e * 0.28;
+          robot.batteryRight.position.y = 0.21 - e * 0.14;
+          robot.batteryRight.rotation.z = -e * 0.35;
+        } else {
+          const ins = Math.min(1, (p - 0.5) / 0.5);
+          const snap = 1 - Math.pow(1 - ins, 3);
+          robot.batteryRight.position.x = 0.49 - snap * 0.28;
+          robot.batteryRight.position.y = 0.07 + snap * 0.14;
+          robot.batteryRight.rotation.z = -0.35 * (1 - snap);
+        }
+        if (p >= 1) {
+          robot.batteryRight.position.set(0.21, 0.21, -0.05);
+          robot.batteryRight.rotation.set(0, 0, 0);
+          state.swappingBattery = false;
+          state.batteryLevel = 100;
+          updateBatteryHUD();
+          playSfx('chime');
+          showToast('Dual 1,152 Wh Packs: 100%', '2,304 Wh Total Capacity Ready');
+        }
+      }
+
+      // Swaying Palms & Kinetic Sculpture
+      props.palmTrees.forEach((p) => {
+        p.crown.rotation.z = Math.sin(elapsed * 1.1 + p.phase) * 0.06;
+        p.crown.rotation.x = Math.cos(elapsed * 0.9 + p.phase) * 0.04;
+      });
+      if (props.artOuter && props.artInner) {
+        props.artOuter.rotation.y += dt * 0.65;
+        props.artOuter.rotation.x = Math.sin(elapsed * 0.8) * 0.35;
+        props.artInner.rotation.y -= dt * 1.25;
+        props.artInner.rotation.z += dt * 0.85;
+      }
+
+      // Patron Idle & Celebration Animations
+      if (state.celebrateTimer > 0) {
+        state.celebrateTimer -= dt;
+        if (state.celebrateTimer <= 0) state.celebratingPatron = -1;
+      }
+      const activePatronIdx = COCKTAIL_MENU[state.orderIndex].patronIndex;
+      props.patrons.forEach((pat, idx) => {
+        const celebrating = state.celebratingPatron === idx;
+        const ordering = state.step === 0 && activePatronIdx === idx;
+        pat.group.position.y = pat.baseY + Math.sin(elapsed * 2.2 + pat.phase) * 0.008;
+
+        if (celebrating) {
+          pat.head.rotation.x = Math.sin(elapsed * 9) * 0.14;
+          pat.rightArm.rotation.x = -1.65 + Math.sin(elapsed * 7) * 0.15;
+          pat.leftArm.rotation.x = -1.35 + Math.cos(elapsed * 7) * 0.15;
+        } else if (ordering) {
+          pat.head.rotation.x = Math.sin(elapsed * 3.5) * 0.07;
+          pat.rightArm.rotation.x = -1.15 + Math.sin(elapsed * 3) * 0.1;
+          pat.leftArm.rotation.x = -0.35;
+        } else {
+          pat.head.rotation.y = Math.sin(elapsed * 0.8 + pat.phase) * 0.18;
+          pat.head.rotation.x = Math.cos(elapsed * 1.3 + pat.phase) * 0.05;
+          pat.rightArm.rotation.x = -0.45 + Math.sin(elapsed * 1.5 + pat.phase) * 0.06;
+          pat.leftArm.rotation.x = -0.35 + Math.cos(elapsed * 1.4 + pat.phase) * 0.06;
+        }
+      });
+
+      // LiDAR Overlay Rings & Bounding Boxes
+      props.lidarRings.forEach((item) => {
+        item.mesh.visible = state.lidarActive;
+        if (state.lidarActive) {
+          const cycle = (elapsed * 0.55 + item.offset) % 1;
+          const s = 1 + cycle * 14;
+          item.mesh.scale.set(s, s, 1);
+          item.mat.opacity = (1 - cycle) * 0.65;
+        }
+      });
+      props.boundingBoxes.forEach((box) => {
+        box.visible = state.lidarActive;
+        if (state.lidarActive) box.update();
+      });
+
+      // Particles
+      for (let i = props.particles.length - 1; i >= 0; i--) {
+        const pt = props.particles[i];
+        pt.life -= dt * 1.45;
+        pt.vy -= 1.0 * dt;
+        pt.mesh.position.x += pt.vx * dt;
+        pt.mesh.position.y += pt.vy * dt;
+        pt.mesh.position.z += pt.vz * dt;
+        pt.mesh.rotation.x += dt * 6;
+        pt.mesh.rotation.y += dt * 6;
+        pt.mat.opacity = Math.max(0, pt.life);
+        if (pt.life <= 0) {
+          scene.remove(pt.mesh);
+          pt.mesh.geometry.dispose();
+          pt.mat.dispose();
+          props.particles.splice(i, 1);
+        }
+      }
+    }
+
+    // ============================================================================
+    // 11. CUSTOM BUILT-IN SPHERICAL ORBIT & PINCH-ZOOM CAMERA CONTROLS
+    // ============================================================================
+    function setupOrbitControls(dom) {
+      dom.addEventListener('mousedown', (e) => {
+        unlockAudioAndSpeech();
+        state.isDragging = true;
+        state.dragStartX = e.clientX;
+        state.dragStartY = e.clientY;
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!state.isDragging) return;
+        const dx = e.clientX - state.dragStartX;
+        const dy = e.clientY - state.dragStartY;
+        state.dragStartX = e.clientX;
+        state.dragStartY = e.clientY;
+        state.orbitYaw -= dx * 0.0055;
+        state.orbitPitch -= dy * 0.0045;
+      });
+
+      window.addEventListener('mouseup', () => {
+        state.isDragging = false;
+      });
+
+      dom.addEventListener(
+        'wheel',
+        (e) => {
+          e.preventDefault();
+          state.orbitZoom = Math.max(0.65, Math.min(1.55, state.orbitZoom + e.deltaY * 0.0008));
+        },
+        { passive: false }
+      );
+
+      dom.addEventListener(
+        'touchstart',
+        (e) => {
+          unlockAudioAndSpeech();
+          if (e.touches.length === 1) {
+            state.isDragging = true;
+            state.dragStartX = e.touches[0].clientX;
+            state.dragStartY = e.touches[0].clientY;
+          } else if (e.touches.length === 2) {
+            state.isDragging = false;
+            state.pinchStartDist = Math.hypot(
+              e.touches[0].clientX - e.touches[1].clientX,
+              e.touches[0].clientY - e.touches[1].clientY
+            );
+          }
+        },
+        { passive: true }
+      );
+
+      dom.addEventListener(
+        'touchmove',
+        (e) => {
+          if (e.touches.length === 1 && state.isDragging) {
+            const dx = e.touches[0].clientX - state.dragStartX;
+            const dy = e.touches[0].clientY - state.dragStartY;
+            state.dragStartX = e.touches[0].clientX;
+            state.dragStartY = e.touches[0].clientY;
+            state.orbitYaw -= dx * 0.0065;
+            state.orbitPitch -= dy * 0.005;
+          } else if (e.touches.length === 2 && state.pinchStartDist > 0) {
+            const dist = Math.hypot(
+              e.touches[0].clientX - e.touches[1].clientX,
+              e.touches[0].clientY - e.touches[1].clientY
+            );
+            state.orbitZoom = Math.max(0.65, Math.min(1.55, state.orbitZoom * (state.pinchStartDist / dist)));
+            state.pinchStartDist = dist;
+          }
+        },
+        { passive: true }
+      );
+
+      dom.addEventListener('touchend', () => {
+        state.isDragging = false;
+        state.pinchStartDist = 0;
+      });
+    }
+
+    function updateCamera(dt) {
+      const key = CAMERA_PRESET_KEYS[state.camPresetIdx] || 'hero';
+      const preset = CAMERA_PRESETS[key];
+      const offset = preset.pos.clone().sub(preset.target);
+
+      const sph = new THREE.Spherical().setFromVector3(offset);
+      sph.theta += state.orbitYaw;
+      sph.phi = Math.max(0.35, Math.min(Math.PI * 0.48, sph.phi + state.orbitPitch));
+      sph.radius = Math.max(0.95, Math.min(5.2, sph.radius * state.orbitZoom));
+
+      if (state.animatingAction && state.step === 2) {
+        sph.radius *= 1 - Math.sin(state.actionProgress * Math.PI) * 0.14;
+      }
+
+      const desiredPos = new THREE.Vector3().setFromSpherical(sph).add(preset.target);
+      currentCamPos.lerp(desiredPos, Math.min(1, dt * 4.5));
+      currentCamTarget.lerp(preset.target, Math.min(1, dt * 5.0));
+
+      camera.position.copy(currentCamPos);
+      camera.lookAt(currentCamTarget);
+    }
+
+    function onWindowResize() {
+      if (!camera || !renderer) return;
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    }
+
+    // ============================================================================
+    // 12. RENDER LOOP & EVENT BINDING
+    // ============================================================================
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.05, clock.getDelta());
+      const elapsed = clock.getElapsedTime();
+
+      if (state.voiceTimer > 0) state.voiceTimer = Math.max(0, state.voiceTimer - dt);
+
+      const bars = document.getElementById('mini-voice-bars').children;
+      const activeSpeech = state.isSpeaking || state.voiceTimer > 0 || state.animatingAction;
+      for (let i = 0; i < bars.length; i++) {
+        bars[i].style.height = `${activeSpeech ? 4 + Math.abs(Math.sin(elapsed * 15 + i * 1.4)) * 10 : 4}px`;
+      }
+
+      updateVisorDisplay(elapsed);
+      updateSimulation(dt, elapsed);
+      updateCamera(dt);
+      renderer.render(scene, camera);
+    }
+
+    function bindHUDControls() {
+      document.getElementById('btn-main-action').addEventListener('click', handleMainMixologyStep);
+      document.getElementById('btn-guest-intro').addEventListener('click', triggerGuestIntro);
+      document.getElementById('btn-art-quip').addEventListener('click', triggerArtWeekQuip);
+      document.getElementById('btn-hotswap').addEventListener('click', triggerHotSwap);
+      document.getElementById('btn-battery-top').addEventListener('click', triggerHotSwap);
+      document.getElementById('btn-lidar').addEventListener('click', () => toggleLidarPOV());
+      document.getElementById('btn-camera-cycle').addEventListener('click', cycleCameraPreset);
+      document.getElementById('btn-audio').addEventListener('click', toggleSound);
+      document.getElementById('btn-specs').addEventListener('click', () => toggleSpecsDrawer(true));
+      document.getElementById('btn-close-specs').addEventListener('click', () => toggleSpecsDrawer(false));
+      document.getElementById('btn-close-specs-bottom').addEventListener('click', () => toggleSpecsDrawer(false));
+
+      const replayHandler = () => {
+        unlockAudioAndSpeech();
+        if (state.lastSequence.length) {
+          speakTurns(state.lastSequence);
+        } else {
+          triggerGuestIntro();
+        }
+      };
+      document.getElementById('btn-replay-voice').addEventListener('click', replayHandler);
+      document.getElementById('order-pill-bar').addEventListener('click', replayHandler);
+    }
+
+    function bootApplication() {
+      bindHUDControls();
+      try {
+        initScene();
+        animate();
+      } catch (err) {
+        console.error('3D Initialization Error:', err);
+        const fb = document.getElementById('webgl-fallback');
+        fb.classList.remove('hidden');
+        fb.classList.add('flex');
+      }
+    }
+
+    if (document.readyState === 'complete') {
+      bootApplication();
+    } else {
+      window.addEventListener('load', bootApplication);
+    }
+  </script>
+</body>
+</html>

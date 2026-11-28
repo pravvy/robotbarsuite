@@ -1,0 +1,3135 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>AGIBOT A3 Ultra — Miami Art Week Bartender Suite</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Art Deco Geometric Display + Technical HUD Monospace + Clean UI Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Orbitron:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Three.js v0.170.0 ES Module Import Map -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Orbitron', 'sans-serif'],
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            deco: {
+              bg: '#070913',
+              panel: '#0D1224',
+              card: '#121933',
+              gold: '#F59E0B',
+              goldLight: '#FCD34D',
+              cyan: '#06B6D4',
+              cyanNeon: '#00F5D4',
+              pink: '#EC4899',
+              pinkNeon: '#FF2A85',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --deco-gold: #f59e0b;
+      --deco-gold-bright: #fcd34d;
+      --deco-cyan: #00f5d4;
+      --deco-pink: #ff2a85;
+      --deco-bg: #070913;
+      --deco-panel: #0d1224;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--deco-bg);
+      color: #f8fafc;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* Visible, styled Art Deco scrollbars on all drawers & panels */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0a0f1f;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, #f59e0b, #06b6d4);
+      border-radius: 999px;
+      border: 1px solid #0a0f1f;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: linear-gradient(180deg, #fcd34d, #00f5d4);
+    }
+    .styled-scroll {
+      scrollbar-width: thin;
+      scrollbar-color: #f59e0b #0a0f1f;
+    }
+
+    /* Art Deco geometric framing & neon glows */
+    .deco-border {
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      box-shadow: 0 0 24px rgba(245, 158, 11, 0.08), inset 0 0 18px rgba(6, 182, 212, 0.05);
+    }
+    .deco-border-cyan {
+      border: 1px solid rgba(0, 245, 212, 0.4);
+      box-shadow: 0 0 22px rgba(0, 245, 212, 0.1);
+    }
+    .deco-sunburst-bg {
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(245, 158, 11, 0.14) 0%, transparent 55%),
+        radial-gradient(circle at 85% 20%, rgba(236, 72, 153, 0.1) 0%, transparent 45%),
+        radial-gradient(circle at 15% 80%, rgba(6, 182, 212, 0.1) 0%, transparent 50%),
+        linear-gradient(180deg, #070913 0%, #0b1022 100%);
+    }
+
+    /* Guaranteed >= 48px touch target helper */
+    .touch-target {
+      min-height: 48px;
+      min-width: 48px;
+    }
+
+    /* Pulse & sweep animations */
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.75; }
+      50% { opacity: 1; }
+    }
+    .animate-pulse-glow {
+      animation: pulseGlow 2.4s ease-in-out infinite;
+    }
+
+    @keyframes packetTravel {
+      0% { transform: translateX(-10%); opacity: 0; }
+      15% { opacity: 1; }
+      85% { opacity: 1; }
+      100% { transform: translateX(110%); opacity: 0; }
+    }
+    .packet-beam {
+      animation: packetTravel 1.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Equalizer bars for active voice speech */
+    @keyframes eqBar {
+      0%, 100% { height: 4px; }
+      50% { height: 16px; }
+    }
+    .eq-active span:nth-child(1) { animation: eqBar 0.55s ease-in-out infinite 0.0s; }
+    .eq-active span:nth-child(2) { animation: eqBar 0.45s ease-in-out infinite 0.15s; }
+    .eq-active span:nth-child(3) { animation: eqBar 0.60s ease-in-out infinite 0.25s; }
+    .eq-active span:nth-child(4) { animation: eqBar 0.50s ease-in-out infinite 0.10s; }
+  </style>
+</head>
+<body class="deco-sunburst-bg text-slate-100 flex flex-col min-h-screen selection:bg-amber-500/30 selection:text-amber-200">
+
+  <!-- ===================================================================== -->
+  <!-- 1. UNIFIED PERSISTENT TOP HEADER & LIVE SHARED ROBOT TELEMETRY BAR    -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-40 bg-[#070913]/95 backdrop-blur-md border-b border-amber-500/30 px-4 sm:px-5 py-3 shadow-2xl">
+    <div class="max-w-[1600px] mx-auto flex flex-col gap-3">
+
+      <!-- Top Row: Brand Identity + Unified Mode Switcher Tabs -->
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- App Title & Miami Art Week Badge -->
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <!-- Art Deco Emblem SVG -->
+            <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-500/20 via-pink-500/15 to-cyan-500/20 border border-amber-400/50 flex items-center justify-center shrink-0 shadow-lg shadow-amber-500/10">
+              <svg class="w-7 h-7 text-amber-400" viewBox="0 0 36 36" fill="none">
+                <path d="M18 3L31 11V25L18 33L5 25V11L18 3Z" stroke="currentColor" stroke-width="1.8"/>
+                <path d="M18 8L26 13V23L18 28L10 23V13L18 8Z" stroke="#00F5D4" stroke-width="1.4"/>
+                <circle cx="18" cy="18" r="3.5" fill="#FCD34D"/>
+              </svg>
+            </div>
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <h1 class="font-display text-sm sm:text-base md:text-lg font-extrabold tracking-wider bg-gradient-to-r from-amber-300 via-amber-400 to-cyan-300 bg-clip-text text-transparent">
+                  AGIBOT A3 ULTRA // BARTENDER SUITE
+                </h1>
+                <span class="px-2 py-0.5 text-[10px] font-mono font-bold uppercase tracking-widest rounded-full bg-pink-500/20 text-pink-300 border border-pink-400/40">
+                  MIAMI ART WEEK
+                </span>
+              </div>
+              <p class="text-xs text-slate-400 font-mono hidden sm:block">
+                42-DOF Humanoid Mixology Core • Ocean Drive Deco Lounge • Live Telemetry Sync
+              </p>
+            </div>
+          </div>
+
+          <!-- Mobile Audio Mute Quick Button -->
+          <button
+            id="btn-mute-mobile"
+            type="button"
+            aria-label="Toggle Voice and Ambient Audio"
+            class="lg:hidden touch-target px-3 rounded-xl bg-slate-900/90 border border-cyan-500/40 text-cyan-300 hover:bg-cyan-500/15 flex items-center justify-center gap-2 transition active:scale-95"
+          >
+            <span class="mute-icon text-base">🔊</span>
+          </button>
+        </div>
+
+        <!-- Unified Mode Switcher Tabs (>=48px touch targets) -->
+        <nav aria-label="Primary Suite Mode Switcher" class="grid grid-cols-3 gap-2 w-full lg:w-auto">
+          <button
+            type="button"
+            data-view-tab="3d"
+            class="view-tab touch-target px-3 sm:px-4 py-2.5 rounded-xl font-display text-xs sm:text-sm font-bold tracking-wider transition flex items-center justify-center gap-2 border border-amber-400 bg-gradient-to-r from-amber-500/25 to-cyan-500/20 text-amber-200 shadow-lg shadow-amber-500/10"
+          >
+            <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+            <span class="truncate">3D ART DECO BAR</span>
+          </button>
+          <button
+            type="button"
+            data-view-tab="2d"
+            class="view-tab touch-target px-3 sm:px-4 py-2.5 rounded-xl font-display text-xs sm:text-sm font-bold tracking-wider transition flex items-center justify-center gap-2 border border-slate-700/80 bg-slate-900/80 text-slate-300 hover:border-cyan-400/50 hover:text-cyan-200"
+          >
+            <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+            <span class="truncate">2D TACTICAL HUD</span>
+          </button>
+          <button
+            type="button"
+            data-view-tab="tutorial"
+            class="view-tab touch-target px-3 sm:px-4 py-2.5 rounded-xl font-display text-xs sm:text-sm font-bold tracking-wider transition flex items-center justify-center gap-2 border border-slate-700/80 bg-slate-900/80 text-slate-300 hover:border-pink-400/50 hover:text-pink-200"
+          >
+            <span class="w-2 h-2 rounded-full bg-pink-400"></span>
+            <span class="truncate">TUTORIAL &amp; ROBOT DOCS</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Bottom Row: Shared Live Telemetry Bar -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-12 gap-2.5 pt-2 border-t border-slate-800/90 items-center">
+
+        <!-- 1,152 Wh Dual-Battery Status + Instant Hot-Swap Button -->
+        <div class="xl:col-span-5 flex items-center justify-between gap-2 bg-[#0d1224] border border-amber-500/30 rounded-xl px-3 py-1.5">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="flex flex-col">
+              <div class="flex items-center gap-1.5">
+                <span class="text-[10px] font-mono uppercase tracking-wider text-amber-300/90">1,152 Wh DUAL-PACK</span>
+                <span id="hdr-pack-badge" class="text-[10px] font-mono px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">A+B ACTIVE</span>
+              </div>
+              <div class="flex items-center gap-2 mt-1">
+                <div class="w-24 sm:w-28 h-2.5 bg-slate-950 rounded-full overflow-hidden border border-slate-700">
+                  <div id="hdr-battery-bar" class="h-full bg-gradient-to-r from-emerald-400 via-cyan-400 to-amber-300 transition-all duration-300" style="width: 84%;"></div>
+                </div>
+                <span id="hdr-battery-text" class="font-mono text-xs font-bold text-cyan-300 whitespace-nowrap">84% (968 Wh)</span>
+              </div>
+            </div>
+          </div>
+
+          <button
+            id="btn-hotswap"
+            type="button"
+            class="touch-target px-3 py-2 rounded-xl font-display text-[11px] sm:text-xs font-bold tracking-wider bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 shadow-md shadow-amber-500/20 transition active:scale-95 shrink-0 flex items-center gap-1.5"
+          >
+            <span>⚡</span>
+            <span>HOT-SWAP BATTERY</span>
+          </button>
+        </div>
+
+        <!-- Active Patron Indicator -->
+        <div class="xl:col-span-3 flex items-center justify-between bg-[#0d1224] border border-pink-500/30 rounded-xl px-3 py-2 min-h-[48px]">
+          <div class="min-w-0">
+            <div class="text-[10px] font-mono uppercase tracking-wider text-pink-300/90">ACTIVE PATRON</div>
+            <div id="hdr-patron-name" class="text-xs sm:text-sm font-bold text-white truncate">Zoe Vance • Art Curator</div>
+          </div>
+          <span id="hdr-patron-drink" class="ml-2 px-2 py-1 rounded-lg bg-pink-500/15 border border-pink-400/30 text-[11px] font-mono text-pink-200 shrink-0">
+            Neon Flamingo Spritz
+          </span>
+        </div>
+
+        <!-- Current 4-Step Mixology Stage + Desktop Mute Button -->
+        <div class="sm:col-span-2 xl:col-span-4 flex items-center justify-between gap-2 bg-[#0d1224] border border-cyan-500/30 rounded-xl px-3 py-1.5 min-h-[48px]">
+          <div class="min-w-0">
+            <div class="text-[10px] font-mono uppercase tracking-wider text-cyan-300/90">4-STEP MIXOLOGY STAGE</div>
+            <div id="hdr-mixology-stage" class="text-xs sm:text-sm font-bold text-cyan-100 truncate">
+              0 / 4 • Standby &amp; Ready
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <!-- Voice Equalizer Indicator -->
+            <div id="voice-eq" class="flex items-end gap-0.5 h-4 px-1.5" title="Speech Synthesizer Status">
+              <span class="w-1 h-1 bg-cyan-400 rounded-full"></span>
+              <span class="w-1 h-1 bg-amber-400 rounded-full"></span>
+              <span class="w-1 h-1 bg-pink-400 rounded-full"></span>
+              <span class="w-1 h-1 bg-cyan-400 rounded-full"></span>
+            </div>
+
+            <button
+              id="btn-mute-desktop"
+              type="button"
+              class="hidden lg:flex touch-target px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-cyan-500/40 text-cyan-200 font-mono text-xs font-semibold items-center gap-1.5 transition active:scale-95"
+            >
+              <span class="mute-icon">🔊</span>
+              <span class="mute-label">AUDIO ON</span>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- LOWER-THIRD CINEMATIC SUBTITLE STRIP (SHARED ACROSS 3D & 2D VIEWS)    -->
+  <!-- ===================================================================== -->
+  <div
+    id="subtitle-banner"
+    aria-live="polite"
+    class="fixed bottom-4 left-4 right-4 sm:left-8 sm:right-8 z-50 pointer-events-none transition-all duration-300 opacity-0 translate-y-3"
+  >
+    <div class="max-w-3xl mx-auto bg-[#070913]/95 backdrop-blur-md border border-amber-400/50 rounded-2xl px-4 sm:px-6 py-3 shadow-2xl shadow-black/80">
+      <div class="flex items-center justify-between gap-2 mb-1">
+        <span id="subtitle-speaker" class="font-display text-xs font-bold tracking-wider uppercase text-amber-300">
+          AGIBOT A3 ULTRA
+        </span>
+        <span id="subtitle-turn-badge" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-400/30">
+          LIVE VOICE &amp; DUCKING
+        </span>
+      </div>
+      <p id="subtitle-text" class="text-sm sm:text-base text-slate-100 leading-snug font-medium">
+        Initializing Miami Art Week hospitality protocols...
+      </p>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN CONTENT AREA (3 VIEWS SWITCHED SEAMLESSLY)                       -->
+  <!-- ===================================================================== -->
+  <main class="flex-1 flex flex-col">
+
+    <!-- =================================================================== -->
+    <!-- VIEW 1: 3D MIAMI ART WEEK BAR (Three.js v0.170.0)                   -->
+    <!-- =================================================================== -->
+    <section id="view-3d" class="flex-1 flex flex-col px-4 sm:px-5 py-4 max-w-[1600px] w-full mx-auto gap-4">
+
+      <!-- 3D Viewport Container with Generous Padding & Overlay Badges -->
+      <div class="relative flex-1 min-h-[420px] sm:min-h-[500px] lg:min-h-[560px] rounded-2xl overflow-hidden deco-border bg-[#060812] shadow-2xl">
+        <!-- Three.js WebGL Mount Point -->
+        <div id="three-canvas-container" class="absolute inset-0 w-full h-full cursor-grab active:cursor-grabbing touch-none"></div>
+
+        <!-- Fallback Banner if WebGL is unavailable -->
+        <div id="webgl-fallback" class="hidden absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-slate-950/95">
+          <div class="w-16 h-16 rounded-2xl bg-amber-500/20 border border-amber-400 flex items-center justify-center text-3xl mb-3">🤖</div>
+          <h2 class="font-display text-lg font-bold text-amber-300 mb-2">3D WebGL Context Unavailable</h2>
+          <p class="text-sm text-slate-300 max-w-md mb-4">Your browser or sandbox restricted hardware WebGL rendering. All robot controls remain active, and you can switch to the 2D Tactical HUD anytime.</p>
+          <button type="button" data-jump-view="2d" class="touch-target px-5 py-3 rounded-xl bg-cyan-500 text-slate-950 font-display text-xs font-bold">OPEN 2D TACTICAL HUD</button>
+        </div>
+
+        <!-- Top-Left Floating Scene HUD Status -->
+        <div class="absolute top-3 left-3 sm:top-4 sm:left-4 pointer-events-none flex flex-col gap-2 max-w-[75%]">
+          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#070913]/85 backdrop-blur-md border border-amber-400/40 text-xs font-mono">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+            <span class="text-amber-200 font-semibold">OCEAN DRIVE DECO LOUNGE • CAM:</span>
+            <span id="hud-3d-cam-label" class="text-cyan-300 font-bold">BAR OVERVIEW</span>
+          </div>
+          <div id="hud-3d-sensor-badge" class="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-[#070913]/80 backdrop-blur-md border border-cyan-400/40 text-[11px] font-mono text-cyan-200">
+            <span>📡 LiDAR 270° + RGB-D GRASP OVERLAY: ACTIVE</span>
+          </div>
+        </div>
+
+        <!-- Top-Right Gesture Hint Pill -->
+        <div class="hidden md:flex absolute top-4 right-4 pointer-events-none items-center gap-2 px-3 py-1.5 rounded-xl bg-[#070913]/80 backdrop-blur-md border border-slate-700/80 text-[11px] font-mono text-slate-300">
+          <span>🖱️ Drag / 👆 Swipe to Orbit • Scroll / Pinch to Zoom</span>
+        </div>
+
+        <!-- Bottom-Left Live Drink & Step Card inside Viewport -->
+        <div class="absolute bottom-3 left-3 sm:bottom-4 sm:left-4 pointer-events-none max-w-xs sm:max-w-sm">
+          <div class="bg-[#070913]/88 backdrop-blur-md border border-pink-400/40 rounded-xl p-3 shadow-xl">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="text-[10px] font-mono uppercase tracking-widest text-pink-300">CRAFTING ORDER</span>
+              <span id="hud-3d-step-pill" class="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/30">STEP 0/4</span>
+            </div>
+            <div id="hud-3d-drink-title" class="font-display text-sm font-bold text-white">Neon Flamingo Spritz</div>
+            <div id="hud-3d-drink-desc" class="text-[11px] text-slate-300 mt-0.5 leading-snug">
+              Hibiscus botanical distillate, blood orange prism, prosecco mist &amp; 24k gold flake.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3D Interactive Bottom Control Dock (>=48px touch targets & generous edge padding) -->
+      <div class="bg-[#0d1224]/95 border border-amber-500/30 rounded-2xl p-3 sm:p-4 shadow-xl flex flex-col gap-3">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
+
+          <!-- Patron Selector Buttons -->
+          <div class="lg:col-span-5 flex flex-col gap-1.5">
+            <span class="text-[11px] font-mono uppercase tracking-wider text-pink-300 px-1">
+              1. Select Art Week Patron (Triggers Voice Intro &amp; Banter)
+            </span>
+            <div class="grid grid-cols-3 gap-2">
+              <button
+                type="button"
+                data-patron-btn="zoe"
+                class="patron-btn touch-target px-2.5 py-2 rounded-xl border border-pink-400 bg-pink-500/20 text-white text-left transition active:scale-95 flex flex-col justify-center"
+              >
+                <span class="text-xs font-bold truncate">Zoe Vance</span>
+                <span class="text-[10px] font-mono text-pink-200 truncate">Art Curator</span>
+              </button>
+              <button
+                type="button"
+                data-patron-btn="mateo"
+                class="patron-btn touch-target px-2.5 py-2 rounded-xl border border-slate-700 bg-slate-900/90 text-slate-200 hover:border-amber-400/60 text-left transition active:scale-95 flex flex-col justify-center"
+              >
+                <span class="text-xs font-bold truncate">Mateo Silva</span>
+                <span class="text-[10px] font-mono text-amber-300 truncate">Architect</span>
+              </button>
+              <button
+                type="button"
+                data-patron-btn="nova"
+                class="patron-btn touch-target px-2.5 py-2 rounded-xl border border-slate-700 bg-slate-900/90 text-slate-200 hover:border-cyan-400/60 text-left transition active:scale-95 flex flex-col justify-center"
+              >
+                <span class="text-xs font-bold truncate">Nova Lin</span>
+                <span class="text-[10px] font-mono text-cyan-300 truncate">Digital Artist</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 4-Step Mixology Loop + Sensor Overlay Toggle -->
+          <div class="lg:col-span-4 flex flex-col gap-1.5">
+            <span class="text-[11px] font-mono uppercase tracking-wider text-amber-300 px-1">
+              2. 4-Step Autonomous Mixology &amp; Perception
+            </span>
+            <div class="grid grid-cols-3 gap-2">
+              <button
+                id="btn-3d-next-step"
+                type="button"
+                class="touch-target px-3 py-2 rounded-xl font-display text-xs font-bold tracking-wider bg-gradient-to-r from-cyan-500 to-teal-400 hover:from-cyan-400 hover:to-teal-300 text-slate-950 shadow-lg shadow-cyan-500/20 transition active:scale-95 flex items-center justify-center text-center"
+              >
+                NEXT STEP
+              </button>
+              <button
+                id="btn-3d-autoserve"
+                type="button"
+                class="touch-target px-3 py-2 rounded-xl font-display text-xs font-bold tracking-wider bg-gradient-to-r from-pink-500 to-amber-500 hover:from-pink-400 hover:to-amber-400 text-slate-950 shadow-lg shadow-pink-500/20 transition active:scale-95 flex items-center justify-center text-center"
+              >
+                AUTO-SERVE
+              </button>
+              <button
+                id="btn-3d-sensors"
+                type="button"
+                class="touch-target px-2.5 py-2 rounded-xl font-mono text-xs font-bold border border-cyan-400 bg-cyan-500/20 text-cyan-200 hover:bg-cyan-500/30 transition active:scale-95 flex items-center justify-center text-center"
+              >
+                SENSORS: ON
+              </button>
+            </div>
+          </div>
+
+          <!-- Camera Presets -->
+          <div class="lg:col-span-3 flex flex-col gap-1.5">
+            <span class="text-[11px] font-mono uppercase tracking-wider text-cyan-300 px-1">
+              3. Camera Presets
+            </span>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" data-cam-preset="overview" class="cam-preset-btn touch-target px-2.5 py-2 rounded-xl font-mono text-[11px] font-bold border border-amber-400 bg-amber-500/20 text-amber-200 transition active:scale-95">
+                Bar Overview
+              </button>
+              <button type="button" data-cam-preset="closeup" class="cam-preset-btn touch-target px-2.5 py-2 rounded-xl font-mono text-[11px] font-bold border border-slate-700 bg-slate-900 text-slate-300 hover:border-amber-400/50 transition active:scale-95">
+                Robot Close-Up
+              </button>
+              <button type="button" data-cam-preset="mixology" class="cam-preset-btn touch-target px-2.5 py-2 rounded-xl font-mono text-[11px] font-bold border border-slate-700 bg-slate-900 text-slate-300 hover:border-amber-400/50 transition active:scale-95">
+                Mixology Deck
+              </button>
+              <button type="button" data-cam-preset="lounge" class="cam-preset-btn touch-target px-2.5 py-2 rounded-xl font-mono text-[11px] font-bold border border-slate-700 bg-slate-900 text-slate-300 hover:border-amber-400/50 transition active:scale-95">
+                Patron Lounge
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 2: 2D CINEMATIC TACTICAL HUD                                   -->
+    <!-- =================================================================== -->
+    <section id="view-2d" class="hidden flex-1 flex flex-col px-4 sm:px-5 py-4 max-w-[1600px] w-full mx-auto gap-4">
+
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
+
+        <!-- Left 7 Cols: Interactive 2D SVG Tactical Floorplan & Bar Schematic -->
+        <div class="xl:col-span-7 bg-[#0d1224] deco-border-cyan rounded-2xl p-3 sm:p-4 flex flex-col gap-3 shadow-2xl">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="font-display text-sm sm:text-base font-bold tracking-wider text-cyan-300">
+                2D TACTICAL FLOORPLAN &amp; KINEMATIC WORKSPACE
+              </h2>
+              <p class="text-xs text-slate-400 font-mono">
+                Tap any Patron Hotspot, Shaker Station, or AGIBOT Core to command directly
+              </p>
+            </div>
+            <button
+              id="btn-2d-sensors"
+              type="button"
+              class="touch-target px-3.5 py-2 rounded-xl font-mono text-xs font-bold border border-cyan-400 bg-cyan-500/20 text-cyan-200 hover:bg-cyan-500/30 transition active:scale-95"
+            >
+              LiDAR &amp; RGB-D: ON
+            </button>
+          </div>
+
+          <!-- Responsive Top-Down SVG Tactical Bar Schematic -->
+          <div class="relative w-full rounded-xl overflow-hidden bg-[#060914] border border-slate-800">
+            <svg id="tactical-svg" viewBox="0 0 960 520" class="w-full h-auto block select-none">
+              <defs>
+                <pattern id="hudGrid" width="40" height="40" patternUnits="userSpaceOnUse">
+                  <path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(6, 182, 212, 0.08)" stroke-width="1"/>
+                </pattern>
+                <radialGradient id="lidarConeGrad" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#00F5D4" stop-opacity="0.32"/>
+                  <stop offset="70%" stop-color="#06B6D4" stop-opacity="0.12"/>
+                  <stop offset="100%" stop-color="#06B6D4" stop-opacity="0.0"/>
+                </radialGradient>
+                <linearGradient id="marbleCounterGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#1e293b"/>
+                  <stop offset="50%" stop-color="#334155"/>
+                  <stop offset="100%" stop-color="#1e293b"/>
+                </linearGradient>
+              </defs>
+
+              <!-- Background CAD Grid -->
+              <rect width="960" height="520" fill="url(#hudGrid)"/>
+
+              <!-- Art Deco Concentric Floor Arcs -->
+              <circle cx="480" cy="215" r="240" fill="none" stroke="rgba(245, 158, 11, 0.14)" stroke-width="1.5" stroke-dasharray="6 6"/>
+              <circle cx="480" cy="215" r="170" fill="none" stroke="rgba(245, 158, 11, 0.22)" stroke-width="1.5"/>
+
+              <!-- Back-Bar Bottle Rack (Top Wall) -->
+              <g id="svg-bottle-rack">
+                <rect x="210" y="26" width="540" height="46" rx="10" fill="#0f172a" stroke="#F59E0B" stroke-width="1.5"/>
+                <text x="480" y="20" text-anchor="middle" fill="#FCD34D" font-family="JetBrains Mono" font-size="11" font-weight="bold">
+                  BACK-BAR ILLUMINATED SPIRIT MATRIX
+                </text>
+                <!-- 4 Spirit Bays -->
+                <g id="bottle-bay-1">
+                  <rect x="235" y="34" width="105" height="30" rx="6" fill="rgba(236,72,153,0.18)" stroke="#EC4899" stroke-width="1.2"/>
+                  <text x="287" y="53" text-anchor="middle" fill="#F9A8D4" font-family="JetBrains Mono" font-size="10">HIBISCUS GIN</text>
+                </g>
+                <g id="bottle-bay-2">
+                  <rect x="358" y="34" width="105" height="30" rx="6" fill="rgba(245,158,11,0.18)" stroke="#F59E0B" stroke-width="1.2"/>
+                  <text x="410" y="53" text-anchor="middle" fill="#FDE68A" font-family="JetBrains Mono" font-size="10">DECO RYE</text>
+                </g>
+                <g id="bottle-bay-3">
+                  <rect x="497" y="34" width="105" height="30" rx="6" fill="rgba(6,182,212,0.18)" stroke="#06B6D4" stroke-width="1.2"/>
+                  <text x="549" y="53" text-anchor="middle" fill="#A5F3FC" font-family="JetBrains Mono" font-size="10">YUZU DISTILLATE</text>
+                </g>
+                <g id="bottle-bay-4">
+                  <rect x="620" y="34" width="105" height="30" rx="6" fill="rgba(16,185,129,0.18)" stroke="#10B981" stroke-width="1.2"/>
+                  <text x="672" y="53" text-anchor="middle" fill="#A7F3D0" font-family="JetBrains Mono" font-size="10">24K BITTERS</text>
+                </g>
+              </g>
+
+              <!-- LiDAR 270-Degree Perception Cone (Toggleable) -->
+              <g id="svg-sensor-layer">
+                <path d="M 480 185 L 245 360 A 295 295 0 1 0 715 360 Z" fill="url(#lidarConeGrad)" stroke="rgba(0,245,212,0.45)" stroke-width="1.5" stroke-dasharray="8 5"/>
+                <text x="725" y="210" fill="#00F5D4" font-family="JetBrains Mono" font-size="11" font-weight="bold">LiDAR 270° SCAN CONE</text>
+                <!-- RGB-D Grasp Zone Bounding Box over Shaker & Active Drink -->
+                <rect x="395" y="248" width="170" height="72" rx="8" fill="rgba(0,245,212,0.08)" stroke="#00F5D4" stroke-width="2" stroke-dasharray="5 3"/>
+                <text x="480" y="242" text-anchor="middle" fill="#00F5D4" font-family="JetBrains Mono" font-size="10" font-weight="bold">RGB-D GRASP ZONE (0.4mm RES)</text>
+              </g>
+
+              <!-- Kinematic Dual-Arm Reach Arcs -->
+              <path d="M 340 190 A 145 145 0 0 0 620 190" fill="none" stroke="rgba(252, 211, 77, 0.5)" stroke-width="2" stroke-dasharray="4 4"/>
+              <text x="275" y="182" fill="#FCD34D" font-family="JetBrains Mono" font-size="10">7-DOF ARM ENVELOPE</text>
+
+              <!-- Calacatta Marble Bar Counter -->
+              <rect x="130" y="255" width="700" height="62" rx="16" fill="url(#marbleCounterGrad)" stroke="#F59E0B" stroke-width="2.5"/>
+              <line x1="145" y1="286" x2="815" y2="286" stroke="rgba(245,158,11,0.35)" stroke-width="1"/>
+
+              <!-- Shaker Station & Glass Coaster on Counter -->
+              <g id="svg-shaker-station" class="cursor-pointer">
+                <circle cx="445" cy="286" r="18" fill="#0f172a" stroke="#00F5D4" stroke-width="2"/>
+                <text x="445" y="290" text-anchor="middle" fill="#00F5D4" font-family="JetBrains Mono" font-size="9" font-weight="bold">SHK</text>
+                <circle id="svg-drink-coaster" cx="515" cy="286" r="18" fill="#0f172a" stroke="#FF2A85" stroke-width="2.5"/>
+                <text x="515" y="290" text-anchor="middle" fill="#FF2A85" font-family="JetBrains Mono" font-size="9" font-weight="bold">GLS</text>
+              </g>
+
+              <!-- AGIBOT A3 Ultra Top-Down Chassis & Articulated Arms -->
+              <g id="svg-robot-core" transform="translate(480, 175)">
+                <!-- Backpack Dual Battery -->
+                <rect x="-26" y="-34" width="52" height="14" rx="4" fill="#10B981" stroke="#A7F3D0" stroke-width="1.2"/>
+                <!-- Shoulders & Torso -->
+                <rect x="-38" y="-20" width="76" height="36" rx="12" fill="#1e293b" stroke="#F59E0B" stroke-width="2.2"/>
+                <!-- Head Visor -->
+                <rect x="-18" y="-12" width="36" height="22" rx="8" fill="#0f172a" stroke="#00F5D4" stroke-width="2"/>
+                <line x1="-10" y1="6" x2="10" y2="6" stroke="#00F5D4" stroke-width="2.5" stroke-linecap="round"/>
+                <!-- Left Articulated Arm -->
+                <polyline id="svg-left-arm" points="-38,0 -58,42 -35,95" fill="none" stroke="#38BDF8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+                <!-- Right Articulated Arm -->
+                <polyline id="svg-right-arm" points="38,0 58,42 35,95" fill="none" stroke="#FBBF24" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+                <text x="0" y="-44" text-anchor="middle" fill="#FCD34D" font-family="Orbitron" font-size="11" font-weight="bold">AGIBOT A3 ULTRA</text>
+              </g>
+
+              <!-- Interactive Patron Hotspots along the Bar -->
+              <!-- Patron 1: Zoe Vance (Left) -->
+              <g id="svg-patron-zoe" data-svg-patron="zoe" class="cursor-pointer">
+                <circle cx="250" cy="395" r="42" fill="rgba(236,72,153,0.16)" stroke="#EC4899" stroke-width="2.5"/>
+                <circle cx="250" cy="395" r="24" fill="#1e1b2e" stroke="#F472B6" stroke-width="2"/>
+                <text x="250" y="400" text-anchor="middle" fill="#FBCFE8" font-family="Orbitron" font-size="11" font-weight="bold">ZOE</text>
+                <text x="250" y="454" text-anchor="middle" fill="#F9A8D4" font-family="JetBrains Mono" font-size="11" font-weight="bold">ZOE VANCE (CURATOR)</text>
+                <text x="250" y="470" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono" font-size="10">Neon Flamingo Spritz</text>
+              </g>
+
+              <!-- Patron 2: Mateo Silva (Center) -->
+              <g id="svg-patron-mateo" data-svg-patron="mateo" class="cursor-pointer">
+                <circle cx="480" cy="405" r="42" fill="rgba(245,158,11,0.12)" stroke="#64748B" stroke-width="2"/>
+                <circle cx="480" cy="405" r="24" fill="#1e1b2e" stroke="#FBBF24" stroke-width="2"/>
+                <text x="480" y="410" text-anchor="middle" fill="#FDE68A" font-family="Orbitron" font-size="11" font-weight="bold">MAT</text>
+                <text x="480" y="464" text-anchor="middle" fill="#FDE68A" font-family="JetBrains Mono" font-size="11" font-weight="bold">MATEO SILVA (ARCHITECT)</text>
+                <text x="480" y="480" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono" font-size="10">Deco Gold Old Fashioned</text>
+              </g>
+
+              <!-- Patron 3: Nova Lin (Right) -->
+              <g id="svg-patron-nova" data-svg-patron="nova" class="cursor-pointer">
+                <circle cx="710" cy="395" r="42" fill="rgba(6,182,212,0.12)" stroke="#64748B" stroke-width="2"/>
+                <circle cx="710" cy="395" r="24" fill="#1e1b2e" stroke="#22D3EE" stroke-width="2"/>
+                <text x="710" y="400" text-anchor="middle" fill="#A5F3FC" font-family="Orbitron" font-size="11" font-weight="bold">NOVA</text>
+                <text x="710" y="454" text-anchor="middle" fill="#67E8F9" font-family="JetBrains Mono" font-size="11" font-weight="bold">NOVA LIN (DIGITAL ARTIST)</text>
+                <text x="710" y="470" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono" font-size="10">Cyber Mojito</text>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Live Joint & Servo Telemetry Strip -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+            <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-2.5">
+              <div class="text-[10px] font-mono text-slate-400">R-WRIST TORQUE</div>
+              <div id="hud2d-torque" class="font-mono text-sm font-bold text-amber-300">4.2 Nm</div>
+            </div>
+            <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-2.5">
+              <div class="text-[10px] font-mono text-slate-400">GRIPPER FORCE</div>
+              <div id="hud2d-grip" class="font-mono text-sm font-bold text-cyan-300">12.0 N (SAFE)</div>
+            </div>
+            <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-2.5">
+              <div class="text-[10px] font-mono text-slate-400">RGB-D CONFIDENCE</div>
+              <div id="hud2d-vision" class="font-mono text-sm font-bold text-emerald-400">99.4% LOCKED</div>
+            </div>
+            <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-2.5">
+              <div class="text-[10px] font-mono text-slate-400">IK SOLVER LOOP</div>
+              <div class="font-mono text-sm font-bold text-pink-300">1,000 Hz (0.9ms)</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right 5 Cols: 4-Step Mixology Pipeline Cards + Patron Banter Console -->
+        <div class="xl:col-span-5 flex flex-col gap-4">
+
+          <!-- Live 4-Step Mixology Pipeline Cards -->
+          <div class="bg-[#0d1224] deco-border rounded-2xl p-3 sm:p-4 flex flex-col gap-3 shadow-xl">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-display text-sm font-bold tracking-wider text-amber-300">
+                4-STEP MIXOLOGY PIPELINE
+              </h3>
+              <button
+                id="btn-2d-autoserve"
+                type="button"
+                class="touch-target px-3.5 py-2 rounded-xl font-display text-xs font-bold bg-gradient-to-r from-pink-500 to-amber-500 text-slate-950 shadow-md transition active:scale-95"
+              >
+                AUTO-SERVE FULL LOOP
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <!-- Step 1 -->
+              <button type="button" data-exec-step="1" class="step-card touch-target text-left p-3 rounded-xl bg-slate-900/90 border border-slate-700 hover:border-cyan-400 transition flex flex-col justify-between gap-2">
+                <div class="flex items-center justify-between w-full">
+                  <span class="font-mono text-[11px] font-bold text-cyan-300">STEP 01</span>
+                  <span class="step-badge text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-400">READY</span>
+                </div>
+                <div class="text-xs font-bold text-white">Order &amp; Vision Scan</div>
+                <div class="w-full h-1.5 bg-slate-950 rounded-full overflow-hidden">
+                  <div class="step-progress h-full bg-cyan-400 transition-all duration-500" style="width: 0%;"></div>
+                </div>
+              </button>
+
+              <!-- Step 2 -->
+              <button type="button" data-exec-step="2" class="step-card touch-target text-left p-3 rounded-xl bg-slate-900/90 border border-slate-700 hover:border-amber-400 transition flex flex-col justify-between gap-2">
+                <div class="flex items-center justify-between w-full">
+                  <span class="font-mono text-[11px] font-bold text-amber-300">STEP 02</span>
+                  <span class="step-badge text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-400">READY</span>
+                </div>
+                <div class="text-xs font-bold text-white">Precision Pour (0.5ml)</div>
+                <div class="w-full h-1.5 bg-slate-950 rounded-full overflow-hidden">
+                  <div class="step-progress h-full bg-amber-400 transition-all duration-500" style="width: 0%;"></div>
+                </div>
+              </button>
+
+              <!-- Step 3 -->
+              <button type="button" data-exec-step="3" class="step-card touch-target text-left p-3 rounded-xl bg-slate-900/90 border border-slate-700 hover:border-pink-400 transition flex flex-col justify-between gap-2">
+                <div class="flex items-center justify-between w-full">
+                  <span class="font-mono text-[11px] font-bold text-pink-300">STEP 03</span>
+                  <span class="step-badge text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-400">READY</span>
+                </div>
+                <div class="text-xs font-bold text-white">Orbital Shake (3.2 Hz)</div>
+                <div class="w-full h-1.5 bg-slate-950 rounded-full overflow-hidden">
+                  <div class="step-progress h-full bg-pink-400 transition-all duration-500" style="width: 0%;"></div>
+                </div>
+              </button>
+
+              <!-- Step 4 -->
+              <button type="button" data-exec-step="4" class="step-card touch-target text-left p-3 rounded-xl bg-slate-900/90 border border-slate-700 hover:border-emerald-400 transition flex flex-col justify-between gap-2">
+                <div class="flex items-center justify-between w-full">
+                  <span class="font-mono text-[11px] font-bold text-emerald-300">STEP 04</span>
+                  <span class="step-badge text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-400">READY</span>
+                </div>
+                <div class="text-xs font-bold text-white">Garnish &amp; Serve</div>
+                <div class="w-full h-1.5 bg-slate-950 rounded-full overflow-hidden">
+                  <div class="step-progress h-full bg-emerald-400 transition-all duration-500" style="width: 0%;"></div>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Patron Order & Banter Console -->
+          <div class="bg-[#0d1224] deco-border rounded-2xl p-3 sm:p-4 flex-1 flex flex-col justify-between gap-3 shadow-xl">
+            <div class="flex flex-col gap-2">
+              <div class="flex items-center justify-between">
+                <h3 class="font-display text-sm font-bold tracking-wider text-pink-300">
+                  PATRON ORDER &amp; BANTER CONSOLE
+                </h3>
+                <span class="text-[10px] font-mono text-slate-400">WEB SPEECH + AUTO-DUCK</span>
+              </div>
+
+              <!-- Patron Selector Pills -->
+              <div class="grid grid-cols-3 gap-2">
+                <button type="button" data-patron-btn="zoe" class="patron-btn touch-target px-2 py-2 rounded-xl border border-pink-400 bg-pink-500/20 text-xs font-bold text-white transition">
+                  Zoe Vance
+                </button>
+                <button type="button" data-patron-btn="mateo" class="patron-btn touch-target px-2 py-2 rounded-xl border border-slate-700 bg-slate-900 text-xs font-bold text-slate-200 transition">
+                  Mateo Silva
+                </button>
+                <button type="button" data-patron-btn="nova" class="patron-btn touch-target px-2 py-2 rounded-xl border border-slate-700 bg-slate-900 text-xs font-bold text-slate-200 transition">
+                  Nova Lin
+                </button>
+              </div>
+
+              <!-- Selected Patron Spec Box -->
+              <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3">
+                <div class="flex items-center justify-between gap-2">
+                  <span id="hud2d-patron-title" class="text-xs font-bold text-amber-300">Zoe Vance — Art Curator</span>
+                  <span id="hud2d-drink-badge" class="text-[11px] font-mono px-2 py-0.5 rounded bg-pink-500/20 text-pink-200">Neon Flamingo Spritz</span>
+                </div>
+                <p id="hud2d-drink-notes" class="text-xs text-slate-300 mt-1 leading-relaxed">
+                  Hibiscus botanical distillate, blood orange prism, prosecco mist &amp; 24k gold flake. Served at 4.2°C.
+                </p>
+              </div>
+            </div>
+
+            <!-- Banter Action Buttons -->
+            <div class="grid grid-cols-2 gap-2">
+              <button
+                id="btn-2d-replay-intro"
+                type="button"
+                class="touch-target px-3 py-2.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/60 text-cyan-200 font-display text-xs font-bold tracking-wider transition active:scale-95"
+              >
+                🎙️ PLAY INTRO BANTER
+              </button>
+              <button
+                id="btn-2d-art-quip"
+                type="button"
+                class="touch-target px-3 py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/60 text-amber-200 font-display text-xs font-bold tracking-wider transition active:scale-95"
+              >
+                ✨ ART WEEK QUIP
+              </button>
+            </div>
+
+            <!-- Live Transcript Feed -->
+            <div id="banter-transcript" class="styled-scroll max-h-28 overflow-y-auto bg-slate-950/80 border border-slate-800/90 rounded-xl p-2.5 space-y-1.5 text-xs font-mono">
+              <div class="text-slate-400">[SYSTEM] AGIBOT A3 Ultra hospitality voice core online.</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 3: INTERACTIVE TUTORIAL & PHYSICAL ROBOT WORKFLOW GUIDE        -->
+    <!-- =================================================================== -->
+    <section id="view-tutorial" class="hidden flex-1 flex flex-col px-4 sm:px-5 py-4 max-w-[1600px] w-full mx-auto gap-4">
+
+      <!-- Tutorial Section Sub-Navigation Pills (>=48px touch targets) -->
+      <div class="bg-[#0d1224] deco-border rounded-2xl p-3 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="font-display text-sm sm:text-base font-bold tracking-wider text-amber-300">
+            OPERATOR TRAINING MANUAL &amp; PHYSICAL ROBOT ARCHITECTURE
+          </h2>
+          <p class="text-xs text-slate-400">
+            Interactive guides for 3D Mode, 2D Tactical HUD, ROS 2 Hardware Bridge &amp; Safety Verification
+          </p>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 w-full lg:w-auto">
+          <button type="button" data-doc-jump="sec-guide" class="doc-nav-btn touch-target px-3 py-2 rounded-xl font-mono text-xs font-bold bg-amber-500/20 border border-amber-400 text-amber-200 transition">
+            A. Operator Guide
+          </button>
+          <button type="button" data-doc-jump="sec-clickmap" class="doc-nav-btn touch-target px-3 py-2 rounded-xl font-mono text-xs font-bold bg-slate-900 border border-slate-700 text-slate-300 hover:border-cyan-400 transition">
+            B. UI Click-Maps
+          </button>
+          <button type="button" data-doc-jump="sec-ros2" class="doc-nav-btn touch-target px-3 py-2 rounded-xl font-mono text-xs font-bold bg-slate-900 border border-slate-700 text-slate-300 hover:border-pink-400 transition">
+            C. ROS 2 Workflow
+          </button>
+          <button type="button" data-doc-jump="sec-safety" class="doc-nav-btn touch-target px-3 py-2 rounded-xl font-mono text-xs font-bold bg-slate-900 border border-slate-700 text-slate-300 hover:border-emerald-400 transition">
+            D. Safety Checklist
+          </button>
+        </div>
+      </div>
+
+      <!-- Scrollable Tutorial Workspace -->
+      <div class="styled-scroll space-y-6 pb-8">
+
+        <!-- SECTION A: STEP-BY-STEP OPERATOR GUIDE -->
+        <article id="sec-guide" class="bg-[#0d1224] deco-border rounded-2xl p-4 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+            <div>
+              <span class="text-[11px] font-mono uppercase tracking-widest text-amber-400">SECTION A</span>
+              <h3 class="font-display text-base sm:text-lg font-bold text-white">Step-by-Step Operator Guide (3D &amp; 2D Modes)</h3>
+            </div>
+            <div class="flex gap-2">
+              <button type="button" data-jump-view="3d" class="touch-target px-3.5 py-2 rounded-xl bg-amber-500/20 border border-amber-400/60 text-amber-200 font-mono text-xs font-bold hover:bg-amber-500/30 transition">
+                Launch 3D Bar →
+              </button>
+              <button type="button" data-jump-view="2d" class="touch-target px-3.5 py-2 rounded-xl bg-cyan-500/20 border border-cyan-400/60 text-cyan-200 font-mono text-xs font-bold hover:bg-cyan-500/30 transition">
+                Launch 2D HUD →
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+            <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-4 space-y-2">
+              <div class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-amber-500/20 border border-amber-400 font-display text-sm font-bold text-amber-300">01</div>
+              <h4 class="font-display text-sm font-bold text-white">3D Art Deco Lounge Navigation</h4>
+              <p class="text-xs text-slate-300 leading-relaxed">
+                In <strong>3D Art Deco Bar</strong> mode, drag with one finger or mouse to orbit smoothly around the marble counter. Pinch or scroll to zoom, or tap the 4 Camera Presets (<em>Bar Overview, Robot Close-Up, Mixology Deck, Patron Lounge</em>) for instant cinematic framing.
+              </p>
+            </div>
+
+            <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-4 space-y-2">
+              <div class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-pink-500/20 border border-pink-400 font-display text-sm font-bold text-pink-300">02</div>
+              <h4 class="font-display text-sm font-bold text-white">Patron Banter &amp; Audio Ducking</h4>
+              <p class="text-xs text-slate-300 leading-relaxed">
+                Select <strong>Zoe Vance</strong>, <strong>Mateo Silva</strong>, or <strong>Nova Lin</strong> in either 3D or 2D mode. The suite automatically ducks the Miami Art Week ambient synth and speaks a two-turn patron intro &amp; robot response with synchronized lower-third subtitles.
+              </p>
+            </div>
+
+            <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-4 space-y-2">
+              <div class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-cyan-500/20 border border-cyan-400 font-display text-sm font-bold text-cyan-300">03</div>
+              <h4 class="font-display text-sm font-bold text-white">4-Step Mixology Execution</h4>
+              <p class="text-xs text-slate-300 leading-relaxed">
+                Advance manually using <strong>NEXT STEP</strong> (or clicking individual pipeline cards in 2D HUD), or press <strong>AUTO-SERVE</strong> to run the complete sequence: <em>1. Vision Scan → 2. Precision Pour → 3. Orbital Shake → 4. Garnish &amp; Serve</em>.
+              </p>
+            </div>
+
+            <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-4 space-y-2">
+              <div class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-emerald-500/20 border border-emerald-400 font-display text-sm font-bold text-emerald-300">04</div>
+              <h4 class="font-display text-sm font-bold text-white">2D Tactical Floorplan &amp; Overlays</h4>
+              <p class="text-xs text-slate-300 leading-relaxed">
+                Switch to <strong>2D Tactical HUD</strong> at any time—state is 100% live-synced. Toggle <strong>LiDAR &amp; RGB-D Sensors</strong> to inspect the 270° laser scan cone, 7-DOF arm kinematic arcs, and millimeter grasp bounding boxes.
+              </p>
+            </div>
+
+            <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-4 space-y-2">
+              <div class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-amber-500/20 border border-amber-400 font-display text-sm font-bold text-amber-300">05</div>
+              <h4 class="font-display text-sm font-bold text-white">1,152 Wh Dual-Pack Hot-Swap</h4>
+              <p class="text-xs text-slate-300 leading-relaxed">
+                Each mixology operation consumes watt-hours from the dual 576 Wh (1,152 Wh total) battery array. Click <strong>HOT-SWAP BATTERY</strong> in the top header to trigger an uninterrupted Pack A/B swap back to 100% capacity.
+              </p>
+            </div>
+
+            <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-4 space-y-2">
+              <div class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-purple-500/20 border border-purple-400 font-display text-sm font-bold text-purple-300">06</div>
+              <h4 class="font-display text-sm font-bold text-white">Pre-Flight Physical Verification</h4>
+              <p class="text-xs text-slate-300 leading-relaxed">
+                Before connecting to physical AGIBOT A3 Ultra hardware over ROS 2, review the <strong>Section C</strong> packet flow and complete all 6 safety checks in <strong>Section D</strong> to reach 100% Flight Readiness.
+              </p>
+            </div>
+          </div>
+        </article>
+
+        <!-- SECTION B: INTERACTIVE UI CLICK-MAP DIAGRAMS (BOTH 3D & 2D INTERFACES) -->
+        <article id="sec-clickmap" class="bg-[#0d1224] deco-border-cyan rounded-2xl p-4 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+            <div>
+              <span class="text-[11px] font-mono uppercase tracking-widest text-cyan-400">SECTION B</span>
+              <h3 class="font-display text-base sm:text-lg font-bold text-white">Interactive UI Click-Map Diagrams (Pins 1–8)</h3>
+            </div>
+
+            <!-- Toggle between 3D Click-Map and 2D HUD Click-Map -->
+            <div class="grid grid-cols-2 gap-2 w-full sm:w-auto">
+              <button
+                type="button"
+                data-clickmap-mode="3d"
+                class="clickmap-tab touch-target px-4 py-2 rounded-xl font-display text-xs font-bold border border-amber-400 bg-amber-500/20 text-amber-200 transition"
+              >
+                3D INTERFACE MAP
+              </button>
+              <button
+                type="button"
+                data-clickmap-mode="2d"
+                class="clickmap-tab touch-target px-4 py-2 rounded-xl font-display text-xs font-bold border border-slate-700 bg-slate-900 text-slate-300 hover:border-cyan-400 transition"
+              >
+                2D HUD INTERFACE MAP
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+            <!-- Annotated Schematic Wireframe with 8 Clickable Hotspot Pins -->
+            <div class="lg:col-span-7 relative bg-[#060914] border border-slate-700/90 rounded-2xl p-4 sm:p-5 select-none">
+              <div class="flex items-center justify-between mb-3">
+                <span id="clickmap-schematic-title" class="font-mono text-xs font-bold text-amber-300">
+                  WIREFRAME SCHEMATIC: 3D ART DECO BAR VIEW
+                </span>
+                <span class="text-[11px] font-mono text-slate-400">Tap Pins 1–8 to Inspect</span>
+              </div>
+
+              <!-- Wireframe Mockup Box -->
+              <div class="relative aspect-[16/10] w-full rounded-xl border-2 border-slate-700 bg-gradient-to-b from-slate-900 to-slate-950 p-3 flex flex-col justify-between overflow-hidden">
+                <!-- Top Header Bar Wireframe -->
+                <div class="h-[18%] rounded-lg border border-amber-500/40 bg-slate-900/90 px-3 flex items-center justify-between">
+                  <div class="w-1/3 h-2.5 rounded bg-amber-400/40"></div>
+                  <div class="w-1/4 h-2.5 rounded bg-cyan-400/40"></div>
+                  <div class="w-1/5 h-2.5 rounded bg-pink-400/40"></div>
+                </div>
+
+                <!-- Middle Viewport / Tactical Canvas Wireframe -->
+                <div id="clickmap-middle-visual" class="h-[54%] rounded-lg border border-cyan-500/40 bg-slate-950/90 relative flex items-center justify-center">
+                  <div class="w-24 h-24 rounded-full border border-dashed border-amber-400/50 flex items-center justify-center text-[10px] font-mono text-slate-400 text-center px-2">
+                    3D ART DECO STAGE &amp; AGIBOT A3
+                  </div>
+                </div>
+
+                <!-- Bottom Dock Wireframe -->
+                <div class="h-[20%] rounded-lg border border-pink-500/40 bg-slate-900/90 px-3 flex items-center justify-around gap-2">
+                  <div class="w-1/3 h-3 rounded bg-pink-400/35"></div>
+                  <div class="w-1/3 h-3 rounded bg-cyan-400/35"></div>
+                  <div class="w-1/4 h-3 rounded bg-amber-400/35"></div>
+                </div>
+
+                <!-- 8 Interactive Hotspot Pins (Positioned dynamically by JS for 3D vs 2D) -->
+                <div id="clickmap-pins-layer" class="absolute inset-0"></div>
+              </div>
+            </div>
+
+            <!-- Hotspot Inspector Panel -->
+            <div class="lg:col-span-5 bg-slate-950/95 border border-amber-500/35 rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4 min-h-[280px]">
+              <div class="space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <span id="pin-detail-badge" class="px-3 py-1 rounded-full bg-amber-500 text-slate-950 font-display text-xs font-extrabold">
+                    PIN #1
+                  </span>
+                  <span id="pin-detail-zone" class="font-mono text-xs text-cyan-300">HEADER // MODE SWITCHER</span>
+                </div>
+                <h4 id="pin-detail-title" class="font-display text-base sm:text-lg font-bold text-white">
+                  Unified Mode Switcher Tabs
+                </h4>
+                <p id="pin-detail-desc" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                  Switches instantaneously between the Three.js 3D Art Deco Bar, the 2D Tactical Floorplan HUD, and this Operator Training &amp; ROS 2 Guide while preserving battery, patron, and mixology states.
+                </p>
+                <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3 space-y-1.5">
+                  <div class="text-[11px] font-mono text-amber-300">TOUCH / INPUT TIP:</div>
+                  <p id="pin-detail-tip" class="text-xs text-slate-300">
+                    All tabs feature >=48px touch height for effortless tablet or smartphone operation.
+                  </p>
+                </div>
+                <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3 space-y-1.5">
+                  <div class="text-[11px] font-mono text-emerald-300">EXPECTED ROBOT RESPONSE:</div>
+                  <p id="pin-detail-response" class="text-xs text-slate-300">
+                    Zero interruption to active motion loops or Web Speech audio playback.
+                  </p>
+                </div>
+              </div>
+
+              <!-- Quick Pin Number Selector Strip (1-8) -->
+              <div class="grid grid-cols-8 gap-1.5 pt-2 border-t border-slate-800" id="pin-quick-bar"></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- SECTION C: PHYSICAL ROBOT COMMUNICATION & ROS 2 WORKFLOW DIAGRAM -->
+        <article id="sec-ros2" class="bg-[#0d1224] deco-border rounded-2xl p-4 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+            <div>
+              <span class="text-[11px] font-mono uppercase tracking-widest text-pink-400">SECTION C</span>
+              <h3 class="font-display text-base sm:text-lg font-bold text-white">Physical Robot Communication &amp; ROS 2 Workflow</h3>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <select
+                id="ros2-packet-type"
+                aria-label="Select ROS 2 Command Packet Type"
+                class="touch-target px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs font-mono text-cyan-200 focus:outline-none focus:border-cyan-400"
+              >
+                <option value="SERVE_DRINK">CMD: EXECUTE_MIXOLOGY (STEP 1-4)</option>
+                <option value="PATRON_GREET">CMD: HRI_PATRON_GREET (TTS+GAZE)</option>
+                <option value="BATTERY_HOTSWAP">CMD: BMS_DUAL_PACK_HOTSWAP</option>
+                <option value="LIDAR_SCAN">CMD: PERCEPTION_LIDAR_RGBD_SYNC</option>
+              </select>
+
+              <button
+                id="btn-simulate-packet"
+                type="button"
+                class="touch-target px-4 py-2.5 rounded-xl font-display text-xs font-bold tracking-wider bg-gradient-to-r from-cyan-400 via-amber-400 to-pink-500 text-slate-950 shadow-lg shadow-cyan-500/20 transition active:scale-95"
+              >
+                ⚡ SIMULATE COMMAND PACKET
+              </button>
+            </div>
+          </div>
+
+          <!-- 4-Tier Architecture Pipeline Diagram -->
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-3 relative">
+            <!-- Tier 1 -->
+            <div id="ros-tier-1" class="ros-tier rounded-2xl bg-slate-950/95 border border-cyan-500/40 p-4 flex flex-col justify-between gap-3 transition-all duration-300">
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300">LAYER 01</span>
+                  <span id="ros-lat-1" class="font-mono text-[11px] text-slate-400">4.2 ms</span>
+                </div>
+                <h4 class="font-display text-sm font-bold text-white">Operator Web App</h4>
+                <p class="text-xs text-slate-300 mt-1">
+                  Browser UI dispatches JSON-RPC 2.0 commands &amp; receives 60 Hz state over WebSocket / WebRTC data channels.
+                </p>
+              </div>
+              <div class="text-[11px] font-mono text-cyan-300 border-t border-slate-800 pt-2">
+                ws://agibot-a3.local:9090
+              </div>
+            </div>
+
+            <!-- Tier 2 -->
+            <div id="ros-tier-2" class="ros-tier rounded-2xl bg-slate-950/95 border border-amber-500/40 p-4 flex flex-col justify-between gap-3 transition-all duration-300">
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-amber-500/20 text-amber-300">LAYER 02</span>
+                  <span id="ros-lat-2" class="font-mono text-[11px] text-slate-400">11.8 ms</span>
+                </div>
+                <h4 class="font-display text-sm font-bold text-white">Edge Compute / ROS 2 Bridge</h4>
+                <p class="text-xs text-slate-300 mt-1">
+                  NVIDIA Orin AGX runs ROS 2 Humble <code class="text-amber-200">rosbridge_suite</code> &amp; CycloneDDS topic validation.
+                </p>
+              </div>
+              <div class="text-[11px] font-mono text-amber-300 border-t border-slate-800 pt-2">
+                /agibot/bartender/cmd_vel_ik
+              </div>
+            </div>
+
+            <!-- Tier 3 -->
+            <div id="ros-tier-3" class="ros-tier rounded-2xl bg-slate-950/95 border border-pink-500/40 p-4 flex flex-col justify-between gap-3 transition-all duration-300">
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-pink-500/20 text-pink-300">LAYER 03</span>
+                  <span id="ros-lat-3" class="font-mono text-[11px] text-slate-400">18.5 ms</span>
+                </div>
+                <h4 class="font-display text-sm font-bold text-white">Whole-Body IK &amp; Planner</h4>
+                <p class="text-xs text-slate-300 mt-1">
+                  1 kHz Pinocchio + MoveIt 2 solver computes collision-free 42-DOF trajectories &amp; orbital shake kinematics.
+                </p>
+              </div>
+              <div class="text-[11px] font-mono text-pink-300 border-t border-slate-800 pt-2">
+                1,000 Hz EtherCAT Servo Bus
+              </div>
+            </div>
+
+            <!-- Tier 4 -->
+            <div id="ros-tier-4" class="ros-tier rounded-2xl bg-slate-950/95 border border-emerald-500/40 p-4 flex flex-col justify-between gap-3 transition-all duration-300">
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">LAYER 04</span>
+                  <span id="ros-lat-4" class="font-mono text-[11px] text-slate-400">24.0 ms RTT</span>
+                </div>
+                <h4 class="font-display text-sm font-bold text-white">Actuators, Sensors &amp; BMS</h4>
+                <p class="text-xs text-slate-300 mt-1">
+                  Quasi-direct-drive joints, 270° LiDAR, wrist/head RGB-D cameras &amp; 1,152 Wh Smart Dual-Pack BMS execute &amp; ACK.
+                </p>
+              </div>
+              <div class="text-[11px] font-mono text-emerald-300 border-t border-slate-800 pt-2">
+                1,152 Wh Smart BMS • Telemetry ACK
+              </div>
+            </div>
+          </div>
+
+          <!-- Animated Packet Progress Bar + JSON Payload Inspector -->
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 sm:p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span id="ros-packet-status" class="font-mono text-xs text-cyan-300">
+                READY • Click "SIMULATE COMMAND PACKET" to trace live telemetry across Layers 01 → 04
+              </span>
+              <span id="ros-rtt-badge" class="font-mono text-xs px-2.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">
+                NOMINAL RTT: 24.0 ms
+              </span>
+            </div>
+            <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden">
+              <div id="ros-packet-bar" class="h-full bg-gradient-to-r from-cyan-400 via-amber-400 to-emerald-400 transition-all duration-300" style="width: 0%;"></div>
+            </div>
+            <pre id="ros-json-preview" class="styled-scroll text-[11px] sm:text-xs font-mono text-amber-200/95 bg-[#060914] border border-slate-800 rounded-xl p-3 overflow-x-auto">{
+  "jsonrpc": "2.0",
+  "method": "ros2.publish",
+  "params": {
+    "topic": "/agibot_a3/mixology/execute",
+    "patron_id": "zoe_vance",
+    "cocktail": "Neon Flamingo Spritz",
+    "battery_pack_wh": 968,
+    "safety_torque_limit_nm": 18.0
+  }
+}</pre>
+          </div>
+        </article>
+
+        <!-- SECTION D: INTERACTIVE PRE-FLIGHT SAFETY CHECKLIST -->
+        <article id="sec-safety" class="bg-[#0d1224] deco-border rounded-2xl p-4 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+            <div>
+              <span class="text-[11px] font-mono uppercase tracking-widest text-emerald-400">SECTION D</span>
+              <h3 class="font-display text-base sm:text-lg font-bold text-white">Interactive Pre-Flight Safety Checklist</h3>
+            </div>
+
+            <div class="flex items-center gap-3">
+              <div class="text-right">
+                <div class="text-[10px] font-mono text-slate-400">SYSTEM READINESS SCORE</div>
+                <div id="safety-score-text" class="font-display text-base sm:text-lg font-extrabold text-amber-300">67% (4 / 6)</div>
+              </div>
+              <button
+                id="btn-safety-verify-all"
+                type="button"
+                class="touch-target px-3.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400 text-emerald-200 font-display text-xs font-bold transition active:scale-95"
+              >
+                VERIFY ALL
+              </button>
+            </div>
+          </div>
+
+          <!-- Progress Bar & Flight Ready Status Banner -->
+          <div class="space-y-2">
+            <div class="w-full h-3 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
+              <div id="safety-progress-bar" class="h-full bg-gradient-to-r from-amber-400 via-cyan-400 to-emerald-400 transition-all duration-300" style="width: 67%;"></div>
+            </div>
+            <div id="safety-ready-banner" class="px-3.5 py-2 rounded-xl bg-amber-500/15 border border-amber-400/40 text-xs font-mono text-amber-200">
+              ⚠️ 2 verification items remaining before autonomous Miami Art Week bar service authorization.
+            </div>
+          </div>
+
+          <!-- 6 Checkable Safety Verification Items (>=48px touch rows) -->
+          <div id="safety-checklist-container" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </article>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- UNIFIED APPLICATION SCRIPT (STATE + AUDIO + THREE.JS + HUD + DOCS)    -->
+  <!-- ===================================================================== -->
+  <script type="module">
+    import * as THREE from 'three';
+
+    /* =========================================================================
+       1. SHARED DATA & REACTIVE STATE SINGLETON
+       ========================================================================= */
+    const PATRONS = {
+      zoe: {
+        id: 'zoe',
+        name: 'Zoe Vance',
+        role: 'Art Curator',
+        seatLabel: 'VIP Booth Left',
+        drink: 'Neon Flamingo Spritz',
+        drinkDesc: 'Hibiscus botanical distillate, blood orange prism, prosecco mist & 24k gold flake. Served at 4.2°C.',
+        accentHex: '#FF2A85',
+        accentThree: 0xff2a85,
+        liquidThree: 0xff3b9a,
+        bottleBay: 1,
+        banter: [
+          {
+            speaker: 'ZOE VANCE (ART CURATOR)',
+            voiceType: 'patronFemale',
+            text: 'Hey A3! Just came from the Bass Museum preview—surprise me with something sculptural and vibrant.'
+          },
+          {
+            speaker: 'AGIBOT A3 ULTRA',
+            voiceType: 'robot',
+            text: 'Curator Zoe Vance identified. Crafting a Neon Flamingo Spritz—calibrated to 4.2 degrees Celsius with a geometric blood-orange prism.'
+          }
+        ],
+        quips: [
+          {
+            speaker: 'ZOE VANCE (ART CURATOR)',
+            voiceType: 'patronFemale',
+            text: 'The refraction through that coupe glass rivals the neon light sculptures on Collins Avenue!'
+          },
+          {
+            speaker: 'AGIBOT A3 ULTRA',
+            voiceType: 'robot',
+            text: 'Aesthetic symmetry logged at 99.6 percent. Enjoy Miami Art Week, Curator Vance.'
+          }
+        ]
+      },
+      mateo: {
+        id: 'mateo',
+        name: 'Mateo Silva',
+        role: 'Gallery Architect',
+        seatLabel: 'Center Marble Stool',
+        drink: 'Deco Gold Old Fashioned',
+        drinkDesc: 'Small-batch rye, smoked agave nectar, aromatic bitters & hand-carved 24k gold-dusted ice sphere.',
+        accentHex: '#F59E0B',
+        accentThree: 0xf59e0b,
+        liquidThree: 0xf59e0b,
+        bottleBay: 2,
+        banter: [
+          {
+            speaker: 'MATEO SILVA (GALLERY ARCHITECT)',
+            voiceType: 'patronMale',
+            text: 'Evening A3. I have been studying Ocean Drive Art Deco facades all afternoon—let us see your structural precision.'
+          },
+          {
+            speaker: 'AGIBOT A3 ULTRA',
+            voiceType: 'robot',
+            text: 'Architect Mateo Silva logged. Executing Deco Gold Old Fashioned—orbital stir torque locked for crystal-clear ice symmetry.'
+          }
+        ],
+        quips: [
+          {
+            speaker: 'MATEO SILVA (GALLERY ARCHITECT)',
+            voiceType: 'patronMale',
+            text: 'Cantilevered garnish geometry and zero spill tolerance—your kinematics are pure architectural modernism.'
+          },
+          {
+            speaker: 'AGIBOT A3 ULTRA',
+            voiceType: 'robot',
+            text: 'Thank you, Architect Silva. My 42 degrees of freedom were inspired by streamlined Deco curves.'
+          }
+        ]
+      },
+      nova: {
+        id: 'nova',
+        name: 'Nova Lin',
+        role: 'Digital Artist',
+        seatLabel: 'VIP Booth Right',
+        drink: 'Cyber Mojito',
+        drinkDesc: 'Yuzu distillate, electric mint cryo-foam, butterfly-pea chromatic shift & crushed glacier ice.',
+        accentHex: '#00F5D4',
+        accentThree: 0x00f5d4,
+        liquidThree: 0x00f5d4,
+        bottleBay: 3,
+        banter: [
+          {
+            speaker: 'NOVA LIN (DIGITAL ARTIST)',
+            voiceType: 'patronFemaleAlt',
+            text: 'Yo A3 Ultra! My generative projection mapping show opens at midnight—I need high-voltage refreshment.'
+          },
+          {
+            speaker: 'AGIBOT A3 ULTRA',
+            voiceType: 'robot',
+            text: 'Artist Nova Lin verified. Initiating Cyber Mojito—chromatic pH shift primed for zero-latency inspiration.'
+          }
+        ],
+        quips: [
+          {
+            speaker: 'NOVA LIN (DIGITAL ARTIST)',
+            voiceType: 'patronFemaleAlt',
+            text: 'Whoa, the butterfly-pea gradient just shifted from cyan to ultraviolet right on beat!'
+          },
+          {
+            speaker: 'AGIBOT A3 ULTRA',
+            voiceType: 'robot',
+            text: 'Chromatic reaction complete. Wishing you zero dropped frames at your midnight showcase, Nova.'
+          }
+        ]
+      }
+    };
+
+    const MIXOLOGY_STEPS = [
+      { id: 0, label: '0 / 4 • Standby & Ready', short: 'STANDBY', torque: '4.2 Nm', grip: '12.0 N (SAFE)', vision: '99.4% LOCKED' },
+      { id: 1, label: '1 / 4 • Order & Vision Scan', short: 'VISION SCAN', torque: '5.1 Nm', grip: '10.5 N (SCAN)', vision: '99.9% RGB-D LOCK' },
+      { id: 2, label: '2 / 4 • Precision Pour', short: 'PRECISION POUR', torque: '8.4 Nm', grip: '16.2 N (POUR)', vision: '99.7% MENISCUS' },
+      { id: 3, label: '3 / 4 • Orbital Shake', short: 'ORBITAL SHAKE', torque: '14.8 Nm', grip: '22.0 N (SEAL)', vision: '98.9% TRACKING' },
+      { id: 4, label: '4 / 4 • Garnish & Serve', short: 'GARNISH & SERVE', torque: '6.3 Nm', grip: '11.4 N (PLACE)', vision: '99.8% DELIVERED' }
+    ];
+
+    const state = {
+      activeView: '3d',
+      batteryWh: 968,
+      maxBatteryWh: 1152,
+      isSwapping: false,
+      activePatronId: 'zoe',
+      mixologyStep: 0,
+      isAutoServing: false,
+      sensorOverlay: true,
+      isMuted: false,
+      isSpeaking: false,
+      cameraPreset: 'overview',
+      clickMapMode: '3d',
+      selectedPin: 1,
+      safetyItems: [
+        { id: 'lidar', label: '270° Solid-State LiDAR Safety Perimeter Clear (1.5m Radius)', checked: true },
+        { id: 'bms', label: '1,152 Wh Dual Battery Packs (A + B) Latched & BMS Balanced', checked: true },
+        { id: 'estop', label: 'Hardware E-Stop Loop & Wireless Dead-Man Switch Armed', checked: true },
+        { id: 'calib', label: 'Marble Bar Counter & Glassware Coaster Datum Calibrated', checked: true },
+        { id: 'torque', label: '7-DOF Dual-Arm Wrist Torque Limits Capped at 18.0 Nm', checked: false },
+        { id: 'audio', label: 'Web Speech Synthesizer & Ambient Synth Ducking Verified', checked: false }
+      ]
+    };
+
+    /* =========================================================================
+       2. WEB AUDIO AMBIENT SYNTH + AUTOMATIC VOLUME DUCKING + WEB SPEECH API
+       ========================================================================= */
+    class AudioVoiceEngine {
+      constructor() {
+        this.ctx = null;
+        this.masterGain = null;
+        this.ambientGain = null;
+        this.started = false;
+        this.normalAmbientLevel = 0.065;
+        this.duckedAmbientLevel = 0.011;
+        this.speechToken = 0;
+        this.subtitleTimer = null;
+      }
+
+      initAudio() {
+        if (this.started) {
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+          return;
+        }
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          this.ctx = new AudioCtx();
+          this.masterGain = this.ctx.createGain();
+          this.masterGain.gain.value = state.isMuted ? 0 : 1;
+          this.masterGain.connect(this.ctx.destination);
+
+          this.ambientGain = this.ctx.createGain();
+          this.ambientGain.gain.value = this.normalAmbientLevel;
+
+          // Warm low-pass filter for Miami Art Deco lounge pad
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.frequency.value = 680;
+          filter.Q.value = 1.4;
+
+          this.ambientGain.connect(filter);
+          filter.connect(this.masterGain);
+
+          // Gentle warm ambient chord oscillators (Dmaj9 lounge chord)
+          const freqs = [146.83, 220.0, 277.18, 329.63];
+          freqs.forEach((f, idx) => {
+            const osc = this.ctx.createOscillator();
+            const oscGain = this.ctx.createGain();
+            osc.type = idx % 2 === 0 ? 'sine' : 'triangle';
+            osc.frequency.value = f;
+            oscGain.gain.value = 0.18 / freqs.length;
+            osc.connect(oscGain);
+            oscGain.connect(this.ambientGain);
+            osc.start();
+          });
+
+          this.started = true;
+        } catch (err) {
+          console.warn('Web Audio initialization skipped:', err);
+        }
+      }
+
+      setMuted(muted) {
+        state.isMuted = muted;
+        if (this.masterGain && this.ctx) {
+          this.masterGain.gain.setTargetAtTime(muted ? 0 : 1, this.ctx.currentTime, 0.05);
+        }
+        if (muted && 'speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          this.setSpeakingUI(false);
+        }
+        updateMuteButtonsUI();
+      }
+
+      duckAmbient(duck) {
+        if (!this.ambientGain || !this.ctx) return;
+        const target = duck ? this.duckedAmbientLevel : this.normalAmbientLevel;
+        this.ambientGain.gain.setTargetAtTime(target, this.ctx.currentTime, 0.12);
+      }
+
+      playChime(type = 'step') {
+        this.initAudio();
+        if (!this.ctx || state.isMuted) return;
+        try {
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type === 'hotswap' ? 'sawtooth' : 'sine';
+          if (type === 'hotswap') {
+            osc.frequency.setValueAtTime(220, now);
+            osc.frequency.exponentialRampToValueAtTime(660, now + 0.28);
+          } else {
+            osc.frequency.setValueAtTime(523.25, now);
+            osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.16);
+          }
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+          osc.connect(gain);
+          gain.connect(this.masterGain);
+          osc.start(now);
+          osc.stop(now + 0.34);
+        } catch (_) {}
+      }
+
+      setSpeakingUI(active) {
+        state.isSpeaking = active;
+        const eq = document.getElementById('voice-eq');
+        if (eq) {
+          if (active && !state.isMuted) eq.classList.add('eq-active');
+          else eq.classList.remove('eq-active');
+        }
+      }
+
+      showSubtitle(speaker, text, turnLabel = 'LIVE BANTER') {
+        const banner = document.getElementById('subtitle-banner');
+        const spkEl = document.getElementById('subtitle-speaker');
+        const txtEl = document.getElementById('subtitle-text');
+        const badgeEl = document.getElementById('subtitle-turn-badge');
+        if (!banner || !spkEl || !txtEl) return;
+
+        spkEl.textContent = speaker;
+        txtEl.textContent = text;
+        if (badgeEl) badgeEl.textContent = turnLabel;
+
+        banner.classList.remove('opacity-0', 'translate-y-3');
+        banner.classList.add('opacity-100', 'translate-y-0');
+
+        appendTranscript(speaker, text);
+      }
+
+      hideSubtitleSoon(delayMs = 2600) {
+        clearTimeout(this.subtitleTimer);
+        this.subtitleTimer = setTimeout(() => {
+          const banner = document.getElementById('subtitle-banner');
+          if (banner) {
+            banner.classList.add('opacity-0', 'translate-y-3');
+            banner.classList.remove('opacity-100', 'translate-y-0');
+          }
+          this.setSpeakingUI(false);
+          this.duckAmbient(false);
+        }, delayMs);
+      }
+
+      pickVoice(voiceType) {
+        if (!('speechSynthesis' in window)) return null;
+        const voices = window.speechSynthesis.getVoices();
+        if (!voices || !voices.length) return null;
+        const enVoices = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith('en'));
+        const pool = enVoices.length ? enVoices : voices;
+
+        if (voiceType === 'robot') {
+          return pool.find(v => /daniel|alex|google uk english male|david|mark/i.test(v.name)) || pool[0];
+        }
+        if (voiceType === 'patronMale') {
+          return pool.find(v => /matthew|guy|aaron|fred|male/i.test(v.name)) || pool[Math.min(1, pool.length - 1)];
+        }
+        return pool.find(v => /samantha|victoria|zira|aria|jenny|female/i.test(v.name)) || pool[0];
+      }
+
+      async speakDialogue(turns) {
+        this.initAudio();
+        const token = ++this.speechToken;
+        clearTimeout(this.subtitleTimer);
+
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+        }
+
+        this.duckAmbient(true);
+        this.setSpeakingUI(true);
+
+        for (let i = 0; i < turns.length; i++) {
+          if (token !== this.speechToken) return;
+          const turn = turns[i];
+          this.showSubtitle(turn.speaker, turn.text, `TURN ${i + 1} / ${turns.length}`);
+
+          await new Promise((resolve) => {
+            const fallbackDuration = Math.max(2400, Math.min(5200, turn.text.length * 48));
+            let settled = false;
+            const finish = () => {
+              if (!settled) {
+                settled = true;
+                resolve();
+              }
+            };
+            const safetyTimeout = setTimeout(finish, fallbackDuration + 900);
+
+            if (!state.isMuted && 'speechSynthesis' in window) {
+              try {
+                const utter = new SpeechSynthesisUtterance(turn.text);
+                const chosen = this.pickVoice(turn.voiceType);
+                if (chosen) utter.voice = chosen;
+                if (turn.voiceType === 'robot') {
+                  utter.pitch = 0.92;
+                  utter.rate = 1.03;
+                } else if (turn.voiceType === 'patronMale') {
+                  utter.pitch = 0.98;
+                  utter.rate = 1.02;
+                } else {
+                  utter.pitch = 1.12;
+                  utter.rate = 1.04;
+                }
+                utter.onend = () => {
+                  clearTimeout(safetyTimeout);
+                  setTimeout(finish, 220);
+                };
+                utter.onerror = () => {
+                  clearTimeout(safetyTimeout);
+                  setTimeout(finish, fallbackDuration);
+                };
+                window.speechSynthesis.speak(utter);
+              } catch (_) {
+                clearTimeout(safetyTimeout);
+                setTimeout(finish, fallbackDuration);
+              }
+            } else {
+              clearTimeout(safetyTimeout);
+              setTimeout(finish, fallbackDuration);
+            }
+          });
+        }
+
+        if (token === this.speechToken) {
+          this.hideSubtitleSoon(1800);
+        }
+      }
+    }
+
+    const audioEngine = new AudioVoiceEngine();
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.onvoiceschanged = () => {};
+    }
+
+    function appendTranscript(speaker, text) {
+      const box = document.getElementById('banter-transcript');
+      if (!box) return;
+      const line = document.createElement('div');
+      const isRobot = speaker.includes('AGIBOT');
+      line.className = isRobot ? 'text-cyan-200' : 'text-pink-200';
+      line.innerHTML = `<span class="font-bold">[${speaker.split(' ')[0]}]</span> ${text}`;
+      box.appendChild(line);
+      while (box.children.length > 14) {
+        box.removeChild(box.firstChild);
+      }
+      box.scrollTop = box.scrollHeight;
+    }
+
+    /* =========================================================================
+       3. CORE STATE MUTATORS & UI SYNCHRONIZATION
+       ========================================================================= */
+    function switchView(viewName) {
+      state.activeView = viewName;
+      const views = {
+        '3d': document.getElementById('view-3d'),
+        '2d': document.getElementById('view-2d'),
+        'tutorial': document.getElementById('view-tutorial')
+      };
+
+      Object.entries(views).forEach(([key, el]) => {
+        if (!el) return;
+        if (key === viewName) el.classList.remove('hidden');
+        else el.classList.add('hidden');
+      });
+
+      document.querySelectorAll('.view-tab').forEach(btn => {
+        const isTarget = btn.dataset.viewTab === viewName;
+        if (isTarget) {
+          btn.className = 'view-tab touch-target px-3 sm:px-4 py-2.5 rounded-xl font-display text-xs sm:text-sm font-bold tracking-wider transition flex items-center justify-center gap-2 border border-amber-400 bg-gradient-to-r from-amber-500/25 to-cyan-500/20 text-amber-200 shadow-lg shadow-amber-500/10';
+        } else {
+          btn.className = 'view-tab touch-target px-3 sm:px-4 py-2.5 rounded-xl font-display text-xs sm:text-sm font-bold tracking-wider transition flex items-center justify-center gap-2 border border-slate-700/80 bg-slate-900/80 text-slate-300 hover:border-cyan-400/50 hover:text-cyan-200';
+        }
+      });
+
+      if (viewName === '3d' && scene3D) {
+        scene3D.onResize();
+      }
+    }
+
+    function consumeBattery(whAmount) {
+      if (state.isSwapping) return;
+      state.batteryWh = Math.max(140, state.batteryWh - whAmount);
+      syncBatteryUI();
+    }
+
+    function triggerBatteryHotSwap() {
+      if (state.isSwapping) return;
+      state.isSwapping = true;
+      audioEngine.playChime('hotswap');
+
+      const btn = document.getElementById('btn-hotswap');
+      const badge = document.getElementById('hdr-pack-badge');
+      if (btn) btn.innerHTML = '<span>🔄</span><span>SWAPPING PACKS...</span>';
+      if (badge) {
+        badge.textContent = 'PACK B ENGAGING';
+        badge.className = 'text-[10px] font-mono px-1.5 py-0.2 rounded bg-amber-500/25 text-amber-200 border border-amber-400/50';
+      }
+
+      audioEngine.showSubtitle(
+        'AGIBOT A3 ULTRA // SMART BMS',
+        'Hot-swapping 1,152 Wh dual lithium pack A/B—uninterrupted auxiliary bus maintained at 48.2 volts.',
+        'HOT-SWAP TELEMETRY'
+      );
+      audioEngine.hideSubtitleSoon(2600);
+
+      if (scene3D) scene3D.triggerHotSwapVisual();
+
+      setTimeout(() => {
+        state.batteryWh = state.maxBatteryWh;
+        state.isSwapping = false;
+        if (btn) btn.innerHTML = '<span>⚡</span><span>HOT-SWAP BATTERY</span>';
+        if (badge) {
+          badge.textContent = 'A+B 100% LOCKED';
+          badge.className = 'text-[10px] font-mono px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/30';
+        }
+        syncBatteryUI();
+      }, 1350);
+    }
+
+    function syncBatteryUI() {
+      const pct = Math.round((state.batteryWh / state.maxBatteryWh) * 100);
+      const bar = document.getElementById('hdr-battery-bar');
+      const txt = document.getElementById('hdr-battery-text');
+      if (bar) bar.style.width = `${pct}%`;
+      if (txt) txt.textContent = `${pct}% (${state.batteryWh} Wh)`;
+      if (scene3D) scene3D.updateChestScreen();
+    }
+
+    function selectPatron(patronId, speakIntro = true) {
+      const patron = PATRONS[patronId];
+      if (!patron) return;
+      state.activePatronId = patronId;
+      consumeBattery(6);
+
+      // Update Header
+      const hdrName = document.getElementById('hdr-patron-name');
+      const hdrDrink = document.getElementById('hdr-patron-drink');
+      if (hdrName) hdrName.textContent = `${patron.name} • ${patron.role}`;
+      if (hdrDrink) hdrDrink.textContent = patron.drink;
+
+      // Update 3D Overlay Card
+      const title3d = document.getElementById('hud-3d-drink-title');
+      const desc3d = document.getElementById('hud-3d-drink-desc');
+      if (title3d) title3d.textContent = patron.drink;
+      if (desc3d) desc3d.textContent = patron.drinkDesc;
+
+      // Update 2D Console Card
+      const title2d = document.getElementById('hud2d-patron-title');
+      const badge2d = document.getElementById('hud2d-drink-badge');
+      const notes2d = document.getElementById('hud2d-drink-notes');
+      if (title2d) title2d.textContent = `${patron.name} — ${patron.role}`;
+      if (badge2d) badge2d.textContent = patron.drink;
+      if (notes2d) notes2d.textContent = patron.drinkDesc;
+
+      // Highlight Patron Buttons across 3D and 2D
+      document.querySelectorAll('.patron-btn').forEach(btn => {
+        const active = btn.dataset.patronBtn === patronId;
+        if (active) {
+          btn.classList.add('border-pink-400', 'bg-pink-500/20', 'text-white');
+          btn.classList.remove('border-slate-700', 'bg-slate-900', 'bg-slate-900/90', 'text-slate-200');
+        } else {
+          btn.classList.remove('border-pink-400', 'bg-pink-500/20', 'text-white');
+          btn.classList.add('border-slate-700', 'bg-slate-900', 'text-slate-200');
+        }
+      });
+
+      sync2DTacticalSVG();
+      if (scene3D) {
+        scene3D.highlightPatron(patronId);
+        scene3D.updateChestScreen();
+      }
+
+      if (speakIntro) {
+        audioEngine.speakDialogue(patron.banter);
+      }
+    }
+
+    function setMixologyStep(stepNum, announce = true) {
+      state.mixologyStep = stepNum;
+      const stepInfo = MIXOLOGY_STEPS[stepNum] || MIXOLOGY_STEPS[0];
+      const patron = PATRONS[state.activePatronId];
+
+      if (stepNum > 0) {
+        consumeBattery(14);
+        audioEngine.playChime('step');
+      }
+
+      // Header Stage
+      const hdrStage = document.getElementById('hdr-mixology-stage');
+      if (hdrStage) hdrStage.textContent = stepInfo.label;
+
+      // 3D Step Pill
+      const pill3d = document.getElementById('hud-3d-step-pill');
+      if (pill3d) pill3d.textContent = `STEP ${stepNum}/4`;
+
+      // 2D Telemetry Readouts
+      const tq = document.getElementById('hud2d-torque');
+      const gr = document.getElementById('hud2d-grip');
+      const vi = document.getElementById('hud2d-vision');
+      if (tq) tq.textContent = stepInfo.torque;
+      if (gr) gr.textContent = stepInfo.grip;
+      if (vi) vi.textContent = stepInfo.vision;
+
+      // 2D Pipeline Cards
+      document.querySelectorAll('.step-card').forEach(card => {
+        const s = Number(card.dataset.execStep);
+        const prog = card.querySelector('.step-progress');
+        const badge = card.querySelector('.step-badge');
+        if (s < stepNum) {
+          card.className = 'step-card touch-target text-left p-3 rounded-xl bg-emerald-950/40 border border-emerald-500/50 transition flex flex-col justify-between gap-2';
+          if (prog) prog.style.width = '100%';
+          if (badge) {
+            badge.textContent = 'DONE';
+            badge.className = 'step-badge text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300';
+          }
+        } else if (s === stepNum && stepNum > 0) {
+          card.className = 'step-card touch-target text-left p-3 rounded-xl bg-amber-950/40 border border-amber-400 shadow-lg shadow-amber-500/10 transition flex flex-col justify-between gap-2';
+          if (prog) prog.style.width = '100%';
+          if (badge) {
+            badge.textContent = 'ACTIVE';
+            badge.className = 'step-badge text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/25 text-amber-200';
+          }
+        } else {
+          card.className = 'step-card touch-target text-left p-3 rounded-xl bg-slate-900/90 border border-slate-700 hover:border-cyan-400 transition flex flex-col justify-between gap-2';
+          if (prog) prog.style.width = '0%';
+          if (badge) {
+            badge.textContent = 'READY';
+            badge.className = 'step-badge text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-400';
+          }
+        }
+      });
+
+      sync2DTacticalSVG();
+      if (scene3D) {
+        scene3D.setMixologyVisualStep(stepNum);
+        scene3D.updateChestScreen();
+      }
+
+      if (announce && stepNum > 0) {
+        const stepCallouts = {
+          1: `Step 1: RGB-D vision lock acquired on ${patron.name}'s glass coaster. Scanning spirit meniscus.`,
+          2: `Step 2: Precision pouring ${patron.drink} ingredients to 0.5 milliliter accuracy.`,
+          3: `Step 3: Engaging 3.2 Hertz orbital shake trajectory for optimal micro-aeration.`,
+          4: `Step 4: Placing Art Deco garnish and serving ${patron.drink} to ${patron.name}. Enjoy!`
+        };
+        audioEngine.showSubtitle('AGIBOT A3 ULTRA // MIXOLOGY', stepCallouts[stepNum], `STEP ${stepNum} / 4`);
+        audioEngine.hideSubtitleSoon(2600);
+      }
+    }
+
+    let autoServeTimer = null;
+    function triggerAutoServe() {
+      if (state.isAutoServing) {
+        clearInterval(autoServeTimer);
+        state.isAutoServing = false;
+        updateAutoServeButtons(false);
+        return;
+      }
+
+      state.isAutoServing = true;
+      updateAutoServeButtons(true);
+      let current = 1;
+      setMixologyStep(1, true);
+
+      autoServeTimer = setInterval(() => {
+        current++;
+        if (current <= 4) {
+          setMixologyStep(current, true);
+        } else {
+          clearInterval(autoServeTimer);
+          state.isAutoServing = false;
+          updateAutoServeButtons(false);
+        }
+      }, 2200);
+    }
+
+    function updateAutoServeButtons(running) {
+      const b3d = document.getElementById('btn-3d-autoserve');
+      const b2d = document.getElementById('btn-2d-autoserve');
+      if (b3d) b3d.textContent = running ? 'STOP AUTO' : 'AUTO-SERVE';
+      if (b2d) b2d.textContent = running ? 'STOP AUTO-SERVE' : 'AUTO-SERVE FULL LOOP';
+    }
+
+    function toggleSensorOverlay() {
+      state.sensorOverlay = !state.sensorOverlay;
+      const b3d = document.getElementById('btn-3d-sensors');
+      const b2d = document.getElementById('btn-2d-sensors');
+      const badge3d = document.getElementById('hud-3d-sensor-badge');
+      const svgSensors = document.getElementById('svg-sensor-layer');
+
+      if (b3d) {
+        b3d.textContent = state.sensorOverlay ? 'SENSORS: ON' : 'SENSORS: OFF';
+        b3d.className = state.sensorOverlay
+          ? 'touch-target px-2.5 py-2 rounded-xl font-mono text-xs font-bold border border-cyan-400 bg-cyan-500/20 text-cyan-200 hover:bg-cyan-500/30 transition active:scale-95 flex items-center justify-center text-center'
+          : 'touch-target px-2.5 py-2 rounded-xl font-mono text-xs font-bold border border-slate-700 bg-slate-900 text-slate-400 hover:border-cyan-400/50 transition active:scale-95 flex items-center justify-center text-center';
+      }
+      if (b2d) {
+        b2d.textContent = state.sensorOverlay ? 'LiDAR & RGB-D: ON' : 'LiDAR & RGB-D: OFF';
+      }
+      if (badge3d) {
+        badge3d.style.opacity = state.sensorOverlay ? '1' : '0.4';
+        badge3d.innerHTML = state.sensorOverlay
+          ? '<span>📡 LiDAR 270° + RGB-D GRASP OVERLAY: ACTIVE</span>'
+          : '<span>📡 LiDAR 270° + RGB-D GRASP OVERLAY: HIDDEN</span>';
+      }
+      if (svgSensors) {
+        svgSensors.style.display = state.sensorOverlay ? 'inline' : 'none';
+      }
+      if (scene3D) {
+        scene3D.setSensorOverlayVisible(state.sensorOverlay);
+      }
+    }
+
+    function updateMuteButtonsUI() {
+      document.querySelectorAll('.mute-icon').forEach(el => {
+        el.textContent = state.isMuted ? '🔇' : '🔊';
+      });
+      document.querySelectorAll('.mute-label').forEach(el => {
+        el.textContent = state.isMuted ? 'MUTED' : 'AUDIO ON';
+      });
+    }
+
+    function sync2DTacticalSVG() {
+      const patron = PATRONS[state.activePatronId];
+      // Highlight patron circles in 2D SVG
+      ['zoe', 'mateo', 'nova'].forEach(pid => {
+        const grp = document.getElementById(`svg-patron-${pid}`);
+        if (!grp) return;
+        const outer = grp.querySelector('circle');
+        if (!outer) return;
+        if (pid === state.activePatronId) {
+          outer.setAttribute('stroke', PATRONS[pid].accentHex);
+          outer.setAttribute('stroke-width', '3.5');
+        } else {
+          outer.setAttribute('stroke', '#475569');
+          outer.setAttribute('stroke-width', '2');
+        }
+      });
+
+      // Highlight drink coaster color
+      const coaster = document.getElementById('svg-drink-coaster');
+      if (coaster) {
+        coaster.setAttribute('stroke', patron.accentHex);
+      }
+
+      // Highlight active spirit bay during Step 2
+      for (let i = 1; i <= 4; i++) {
+        const bay = document.getElementById(`bottle-bay-${i}`);
+        if (!bay) continue;
+        const rect = bay.querySelector('rect');
+        if (!rect) continue;
+        if (state.mixologyStep === 2 && i === patron.bottleBay) {
+          rect.setAttribute('stroke-width', '3');
+        } else {
+          rect.setAttribute('stroke-width', '1.2');
+        }
+      }
+
+      // Animate 2D articulated arms based on mixology step
+      const leftArm = document.getElementById('svg-left-arm');
+      const rightArm = document.getElementById('svg-right-arm');
+      if (leftArm && rightArm) {
+        if (state.mixologyStep === 1) {
+          leftArm.setAttribute('points', '-38,0 -62,55 -20,104');
+          rightArm.setAttribute('points', '38,0 58,42 35,95');
+        } else if (state.mixologyStep === 2) {
+          leftArm.setAttribute('points', '-38,0 -55,45 -35,105');
+          rightArm.setAttribute('points', '38,0 68,-45 45,-95');
+        } else if (state.mixologyStep === 3) {
+          leftArm.setAttribute('points', '-38,0 -46,48 -14,82');
+          rightArm.setAttribute('points', '38,0 46,48 14,82');
+        } else if (state.mixologyStep === 4) {
+          leftArm.setAttribute('points', '-38,0 -50,55 -15,112');
+          rightArm.setAttribute('points', '38,0 50,55 32,115');
+        } else {
+          leftArm.setAttribute('points', '-38,0 -58,42 -35,95');
+          rightArm.setAttribute('points', '38,0 58,42 35,95');
+        }
+      }
+    }
+
+    /* =========================================================================
+       4. VIEW 1: THREE.JS v0.170.0 MIAMI ART WEEK BAR SCENE
+       ========================================================================= */
+    class MiamiArtWeekBar3D {
+      constructor(container) {
+        this.container = container;
+        this.scene = new THREE.Scene();
+        this.scene.background = new THREE.Color(0x070a18);
+        this.scene.fog = new THREE.FogExp2(0x070a18, 0.042);
+
+        const width = container.clientWidth || 800;
+        const height = container.clientHeight || 500;
+        this.camera = new THREE.PerspectiveCamera(46, width / height, 0.1, 100);
+
+        this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+        this.renderer.setSize(width, height);
+        this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        this.renderer.toneMappingExposure = 1.25;
+        container.appendChild(this.renderer.domElement);
+
+        // Camera spherical orbit state
+        this.orbit = {
+          theta: 0.0,
+          phi: 1.24,
+          radius: 5.4,
+          targetTheta: 0.0,
+          targetPhi: 1.24,
+          targetRadius: 5.4,
+          lookAt: new THREE.Vector3(0, 1.38, 0.1),
+          targetLookAt: new THREE.Vector3(0, 1.38, 0.1),
+          isDragging: false,
+          lastX: 0,
+          lastY: 0,
+          pinchDist: 0
+        };
+
+        this.mixologyStep = 0;
+        this.hotSwapAnim = 0;
+        this.clock = new THREE.Clock();
+
+        this.buildLights();
+        this.buildArtDecoLounge();
+        this.buildAgibotA3Ultra();
+        this.buildPatrons();
+        this.buildSensorOverlays();
+        this.bindControls();
+        this.setCameraPreset('overview');
+        this.animate = this.animate.bind(this);
+        requestAnimationFrame(this.animate);
+      }
+
+      buildLights() {
+        const hemi = new THREE.HemisphereLight(0xffe8c2, 0x162244, 1.15);
+        this.scene.add(hemi);
+
+        // Key front-top spotlight ensuring crystal-clear visibility of AGIBOT's face & upper body
+        const robotKey = new THREE.SpotLight(0xfff5e4, 4.2, 18, Math.PI / 4, 0.45, 1);
+        robotKey.position.set(1.4, 4.2, 3.6);
+        robotKey.target.position.set(0, 1.55, -0.35);
+        this.scene.add(robotKey, robotKey.target);
+
+        // Miami Neon Cyan & Flamingo Pink Rim Lights
+        const cyanRim = new THREE.PointLight(0x00f5d4, 2.8, 12);
+        cyanRim.position.set(-3.2, 2.6, 1.2);
+        this.scene.add(cyanRim);
+
+        const pinkRim = new THREE.PointLight(0xff2a85, 2.8, 12);
+        pinkRim.position.set(3.2, 2.6, 1.2);
+        this.scene.add(pinkRim);
+
+        // Warm Gold Back-Bar Sunburst Glow
+        const goldBack = new THREE.PointLight(0xf59e0b, 3.2, 10);
+        goldBack.position.set(0, 2.4, -1.6);
+        this.scene.add(goldBack);
+      }
+
+      buildArtDecoLounge() {
+        // Reflective Art Deco Terrazzo Floor
+        const floorMat = new THREE.MeshStandardMaterial({
+          color: 0x0b1022,
+          roughness: 0.25,
+          metalness: 0.65
+        });
+        const floor = new THREE.Mesh(new THREE.CircleGeometry(14, 48), floorMat);
+        floor.rotation.x = -Math.PI / 2;
+        this.scene.add(floor);
+
+        // Gold Concentric Floor Inlay Rings
+        const goldMat = new THREE.MeshStandardMaterial({
+          color: 0xf59e0b,
+          emissive: 0x78350f,
+          emissiveIntensity: 0.45,
+          roughness: 0.22,
+          metalness: 0.9
+        });
+        [2.3, 3.5, 4.8].forEach(r => {
+          const ring = new THREE.Mesh(new THREE.RingGeometry(r - 0.025, r + 0.025, 64), goldMat);
+          ring.rotation.x = -Math.PI / 2;
+          ring.position.y = 0.005;
+          this.scene.add(ring);
+        });
+
+        // Back-Bar Art Deco Sunburst Gold Arches
+        const backWall = new THREE.Mesh(
+          new THREE.BoxGeometry(8.6, 4.4, 0.25),
+          new THREE.MeshStandardMaterial({ color: 0x0e152e, roughness: 0.5, metalness: 0.3 })
+        );
+        backWall.position.set(0, 2.2, -2.15);
+        this.scene.add(backWall);
+
+        // Concentric Gold Sunburst Arches behind the robot
+        [1.15, 1.55, 1.95, 2.35].forEach((radius, idx) => {
+          const arch = new THREE.Mesh(
+            new THREE.TorusGeometry(radius, 0.032, 12, 64, Math.PI),
+            goldMat
+          );
+          arch.position.set(0, 1.25, -1.98 + idx * 0.01);
+          this.scene.add(arch);
+        });
+
+        // Sunburst Radial Gold Rays
+        for (let i = 0; i <= 10; i++) {
+          const angle = (i / 10) * Math.PI;
+          const ray = new THREE.Mesh(new THREE.BoxGeometry(0.028, 2.2, 0.03), goldMat);
+          ray.position.set(Math.cos(angle) * 1.15, 1.25 + Math.sin(angle) * 1.15, -1.99);
+          ray.rotation.z = angle - Math.PI / 2;
+          this.scene.add(ray);
+        }
+
+        // Pastel Neon Strips (Cyan & Flamingo Pink)
+        const cyanNeonMat = new THREE.MeshStandardMaterial({
+          color: 0x00f5d4,
+          emissive: 0x00f5d4,
+          emissiveIntensity: 2.2
+        });
+        const pinkNeonMat = new THREE.MeshStandardMaterial({
+          color: 0xff2a85,
+          emissive: 0xff2a85,
+          emissiveIntensity: 2.2
+        });
+
+        const topCyanStrip = new THREE.Mesh(new THREE.BoxGeometry(8.2, 0.05, 0.06), cyanNeonMat);
+        topCyanStrip.position.set(0, 3.85, -1.98);
+        this.scene.add(topCyanStrip);
+
+        const midPinkStrip = new THREE.Mesh(new THREE.BoxGeometry(8.2, 0.045, 0.06), pinkNeonMat);
+        midPinkStrip.position.set(0, 1.22, -1.98);
+        this.scene.add(midPinkStrip);
+
+        // Back-Bar Illuminated Shelves & Art Deco Spirit Bottles
+        const shelf = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.08, 0.42), goldMat);
+        shelf.position.set(0, 1.12, -1.78);
+        this.scene.add(shelf);
+
+        const bottleColors = [0xff2a85, 0xf59e0b, 0x00f5d4, 0xa855f7, 0x38bdf8, 0xfbbf24, 0xec4899, 0x10b981];
+        for (let i = 0; i < 8; i++) {
+          const bx = -2.2 + i * 0.63;
+          const bCol = bottleColors[i % bottleColors.length];
+          const bMat = new THREE.MeshStandardMaterial({
+            color: bCol,
+            emissive: bCol,
+            emissiveIntensity: 0.75,
+            roughness: 0.15,
+            metalness: 0.2
+          });
+          const body = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.095, 0.34, 16), bMat);
+          body.position.set(bx, 1.33, -1.78);
+          const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.04, 0.14, 12), goldMat);
+          neck.position.set(bx, 1.56, -1.78);
+          this.scene.add(body, neck);
+        }
+
+        // Calacatta Gold Marble Bar Counter (Proportioned at y=0..1.02 so robot torso & head are 100% unobstructed!)
+        const barGroup = new THREE.Group();
+        const marbleBody = new THREE.Mesh(
+          new THREE.BoxGeometry(5.2, 0.96, 0.82),
+          new THREE.MeshStandardMaterial({ color: 0x151d38, roughness: 0.3, metalness: 0.4 })
+        );
+        marbleBody.position.set(0, 0.48, 0.45);
+        barGroup.add(marbleBody);
+
+        // Marble Countertop Slab
+        const marbleTop = new THREE.Mesh(
+          new THREE.BoxGeometry(5.45, 0.08, 0.98),
+          new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.18, metalness: 0.15 })
+        );
+        marbleTop.position.set(0, 0.99, 0.45);
+        barGroup.add(marbleTop);
+
+        // Gold Brass Trim & Under-Counter Neon Strip
+        const frontTrim = new THREE.Mesh(new THREE.BoxGeometry(5.48, 0.035, 0.04), goldMat);
+        frontTrim.position.set(0, 0.99, 0.94);
+        const neonUnder = new THREE.Mesh(new THREE.BoxGeometry(5.25, 0.035, 0.04), cyanNeonMat);
+        neonUnder.position.set(0, 0.91, 0.87);
+        barGroup.add(frontTrim, neonUnder);
+
+        this.scene.add(barGroup);
+
+        // Cocktail Glass & Liquid on Marble Countertop (in front of robot)
+        this.glassGroup = new THREE.Group();
+        this.glassGroup.position.set(0.24, 1.03, 0.45);
+
+        const glassMat = new THREE.MeshPhysicalMaterial({
+          color: 0xffffff,
+          transparent: true,
+          opacity: 0.42,
+          roughness: 0.08,
+          metalness: 0.1
+        });
+        const base = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, 0.02, 24), glassMat);
+        const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.14, 16), glassMat);
+        stem.position.y = 0.08;
+        const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.04, 0.14, 24, 1, true), glassMat);
+        bowl.position.y = 0.21;
+
+        this.liquidMat = new THREE.MeshStandardMaterial({
+          color: 0xff3b9a,
+          emissive: 0xff2a85,
+          emissiveIntensity: 0.85,
+          roughness: 0.15
+        });
+        this.liquidMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.045, 0.11, 24), this.liquidMat);
+        this.liquidMesh.position.y = 0.195;
+        this.liquidMesh.scale.y = 0.15;
+
+        this.garnishMesh = new THREE.Mesh(
+          new THREE.TorusGeometry(0.045, 0.012, 10, 24),
+          new THREE.MeshStandardMaterial({ color: 0xfcd34d, emissive: 0xf59e0b, emissiveIntensity: 0.9 })
+        );
+        this.garnishMesh.position.set(0.09, 0.28, 0);
+        this.garnishMesh.visible = false;
+
+        this.glassGroup.add(base, stem, bowl, this.liquidMesh, this.garnishMesh);
+        this.scene.add(this.glassGroup);
+
+        // Flanking Art Week Neon Gallery Pedestals
+        [-3.55, 3.55].forEach((px, idx) => {
+          const ped = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.32, 0.38, 1.1, 16),
+            new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.3, metalness: 0.7 })
+          );
+          ped.position.set(px, 0.55, -0.4);
+          const artGem = new THREE.Mesh(
+            new THREE.OctahedronGeometry(0.28, 0),
+            idx === 0 ? pinkNeonMat : cyanNeonMat
+          );
+          artGem.position.set(px, 1.48, -0.4);
+          this.scene.add(ped, artGem);
+          if (idx === 0) this.artSculptureL = artGem;
+          else this.artSculptureR = artGem;
+        });
+      }
+
+      buildAgibotA3Ultra() {
+        this.robotRoot = new THREE.Group();
+        this.robotRoot.position.set(0, 0, -0.42);
+        this.scene.add(this.robotRoot);
+
+        const whiteArmor = new THREE.MeshStandardMaterial({
+          color: 0xf8fafc,
+          roughness: 0.22,
+          metalness: 0.35
+        });
+        const darkTitanium = new THREE.MeshStandardMaterial({
+          color: 0x1e293b,
+          roughness: 0.35,
+          metalness: 0.8
+        });
+        const goldAccent = new THREE.MeshStandardMaterial({
+          color: 0xf59e0b,
+          roughness: 0.25,
+          metalness: 0.9
+        });
+        const cyanGlow = new THREE.MeshStandardMaterial({
+          color: 0x00f5d4,
+          emissive: 0x00f5d4,
+          emissiveIntensity: 2.0
+        });
+
+        // Lower Legs & Pelvis (stands behind counter)
+        const pelvis = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.19, 0.24, 24), darkTitanium);
+        pelvis.position.y = 0.92;
+        this.robotRoot.add(pelvis);
+
+        [-0.12, 0.12].forEach(lx => {
+          const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.065, 0.82, 16), darkTitanium);
+          leg.position.set(lx, 0.42, 0);
+          this.robotRoot.add(leg);
+        });
+
+        // Sculpted Upper Torso (y = 1.08 .. 1.66 — completely above bar counter!)
+        this.torsoGroup = new THREE.Group();
+        this.torsoGroup.position.set(0, 1.36, 0);
+        this.robotRoot.add(this.torsoGroup);
+
+        const chestCore = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.54, 0.30), whiteArmor);
+        const chestInner = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.58, 0.26), darkTitanium);
+        const collarGold = new THREE.Mesh(new THREE.TorusGeometry(0.21, 0.022, 12, 32), goldAccent);
+        collarGold.rotation.x = Math.PI / 2;
+        collarGold.position.y = 0.27;
+        this.torsoGroup.add(chestCore, chestInner, collarGold);
+
+        // Live Chest Telemetry HUD Screen (CanvasTexture)
+        this.chestCanvas = document.createElement('canvas');
+        this.chestCanvas.width = 256;
+        this.chestCanvas.height = 160;
+        this.chestTex = new THREE.CanvasTexture(this.chestCanvas);
+        const screenMesh = new THREE.Mesh(
+          new THREE.PlaneGeometry(0.32, 0.20),
+          new THREE.MeshBasicMaterial({ map: this.chestTex })
+        );
+        screenMesh.position.set(0, 0.03, 0.156);
+        this.torsoGroup.add(screenMesh);
+        this.updateChestScreen();
+
+        // Dual 1,152 Wh Hot-Swap Battery Backpack (Mounted on rear torso)
+        this.batteryPackGroup = new THREE.Group();
+        this.batteryPackGroup.position.set(0, 0.02, -0.19);
+        const packShell = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.38, 0.12), darkTitanium);
+        const packGlowA = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.26, 0.02), cyanGlow);
+        packGlowA.position.set(-0.08, 0, -0.062);
+        const packGlowB = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.26, 0.02), cyanGlow);
+        packGlowB.position.set(0.08, 0, -0.062);
+        this.batteryPackGroup.add(packShell, packGlowA, packGlowB);
+        this.torsoGroup.add(this.batteryPackGroup);
+
+        // Articulated Head & Expressive Visor (y = 1.84 — crisp unobstructed silhouette!)
+        this.headGroup = new THREE.Group();
+        this.headGroup.position.set(0, 1.84, 0.02);
+        this.robotRoot.add(this.headGroup);
+
+        const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.09, 0.16, 16), darkTitanium);
+        neck.position.y = -0.14;
+        const headShell = new THREE.Mesh(new THREE.SphereGeometry(0.185, 28, 24), whiteArmor);
+        headShell.scale.set(0.95, 1.08, 1.05);
+
+        const visor = new THREE.Mesh(
+          new THREE.SphereGeometry(0.168, 24, 18, -Math.PI * 0.36, Math.PI * 0.72, Math.PI * 0.28, Math.PI * 0.42),
+          new THREE.MeshStandardMaterial({ color: 0x050814, roughness: 0.1, metalness: 0.9 })
+        );
+        visor.rotation.y = Math.PI / 2;
+        visor.position.z = 0.032;
+
+        // Glowing Cyan LED Eyes + Voice Bar
+        const eyeL = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.022, 0.02), cyanGlow);
+        eyeL.position.set(-0.062, 0.025, 0.185);
+        const eyeR = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.022, 0.02), cyanGlow);
+        eyeR.position.set(0.062, 0.025, 0.185);
+
+        this.voiceMouthBar = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.014, 0.02), goldAccent);
+        this.voiceMouthBar.position.set(0, -0.035, 0.185);
+
+        // Side LiDAR Ear Pods
+        [-0.185, 0.185].forEach(ex => {
+          const ear = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.04, 16), goldAccent);
+          ear.rotation.z = Math.PI / 2;
+          ear.position.x = ex;
+          this.headGroup.add(ear);
+        });
+
+        this.headGroup.add(neck, headShell, visor, eyeL, eyeR, this.voiceMouthBar);
+
+        // Articulated Left & Right 7-DOF Arms
+        this.leftShoulder = this.createArmAssembly(-0.34, whiteArmor, darkTitanium, goldAccent, false);
+        this.rightShoulder = this.createArmAssembly(0.34, whiteArmor, darkTitanium, goldAccent, true);
+        this.robotRoot.add(this.leftShoulder.shoulder, this.rightShoulder.shoulder);
+      }
+
+      createArmAssembly(offsetX, whiteMat, darkMat, goldMat, hasShaker) {
+        const shoulder = new THREE.Group();
+        shoulder.position.set(offsetX, 1.56, 0.02);
+
+        const jointSphere = new THREE.Mesh(new THREE.SphereGeometry(0.075, 16, 16), goldMat);
+        const upperArm = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.05, 0.28, 16), whiteMat);
+        upperArm.position.y = -0.15;
+        shoulder.add(jointSphere, upperArm);
+
+        const elbow = new THREE.Group();
+        elbow.position.set(0, -0.30, 0);
+        shoulder.add(elbow);
+
+        const elbowJoint = new THREE.Mesh(new THREE.SphereGeometry(0.058, 16, 16), darkMat);
+        const forearm = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.042, 0.27, 16), whiteMat);
+        forearm.position.y = -0.14;
+
+        const hand = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.09, 0.05), darkMat);
+        hand.position.y = -0.30;
+        elbow.add(elbowJoint, forearm, hand);
+
+        let shakerMesh = null;
+        if (hasShaker) {
+          shakerMesh = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.055, 0.042, 0.22, 20),
+            new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.15, metalness: 0.95 })
+          );
+          shakerMesh.position.set(0, -0.31, 0.055);
+          elbow.add(shakerMesh);
+        }
+
+        // Default relaxed bartending pose
+        shoulder.rotation.x = -0.45;
+        elbow.rotation.x = -0.85;
+
+        return { shoulder, elbow, shakerMesh };
+      }
+
+      updateChestScreen() {
+        if (!this.chestCanvas || !this.chestTex) return;
+        const ctx = this.chestCanvas.getContext('2d');
+        const patron = PATRONS[state.activePatronId];
+        const pct = Math.round((state.batteryWh / state.maxBatteryWh) * 100);
+
+        ctx.fillStyle = '#060a18';
+        ctx.fillRect(0, 0, 256, 160);
+        ctx.strokeStyle = '#00f5d4';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(4, 4, 248, 152);
+
+        ctx.fillStyle = '#fcd34d';
+        ctx.font = 'bold 18px monospace';
+        ctx.fillText('AGIBOT A3 ULTRA', 18, 32);
+
+        ctx.fillStyle = '#00f5d4';
+        ctx.font = 'bold 16px monospace';
+        ctx.fillText(`BAT: ${pct}% (${state.batteryWh}Wh)`, 18, 62);
+
+        ctx.fillStyle = '#ff2a85';
+        ctx.font = 'bold 15px monospace';
+        ctx.fillText(`VIP: ${patron.name.toUpperCase()}`, 18, 92);
+
+        ctx.fillStyle = '#e2e8f0';
+        ctx.font = '14px monospace';
+        ctx.fillText(`STEP: ${MIXOLOGY_STEPS[state.mixologyStep].short}`, 18, 124);
+
+        this.chestTex.needsUpdate = true;
+      }
+
+      buildPatrons() {
+        this.patronMeshes = {};
+        const configs = [
+          { id: 'zoe', x: -1.65, z: 1.48, color: 0xff2a85, hair: 0xfde047 },
+          { id: 'mateo', x: 0.0, z: 1.58, color: 0xf59e0b, hair: 0x1e293b },
+          { id: 'nova', x: 1.65, z: 1.48, color: 0x00f5d4, hair: 0xa855f7 }
+        ];
+
+        const goldMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.25, metalness: 0.85 });
+
+        configs.forEach(cfg => {
+          const grp = new THREE.Group();
+          grp.position.set(cfg.x, 0, cfg.z);
+
+          // Velvet & Brass Bar Stool
+          const stoolLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.22, 0.72, 16), goldMat);
+          stoolLeg.position.y = 0.36;
+          const cushion = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.24, 0.24, 0.09, 24),
+            new THREE.MeshStandardMaterial({ color: 0x1e1b4b, roughness: 0.6 })
+          );
+          cushion.position.y = 0.74;
+          grp.add(stoolLeg, cushion);
+
+          // Stylized Patron Silhouette
+          const outfitMat = new THREE.MeshStandardMaterial({
+            color: cfg.color,
+            roughness: 0.35,
+            metalness: 0.25
+          });
+          const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.19, 0.56, 20), outfitMat);
+          torso.position.y = 1.06;
+
+          const head = new THREE.Mesh(
+            new THREE.SphereGeometry(0.14, 20, 20),
+            new THREE.MeshStandardMaterial({ color: 0xe2c6b3, roughness: 0.5 })
+          );
+          head.position.y = 1.48;
+
+          // Active Patron Holographic Halo Ring above seat
+          const halo = new THREE.Mesh(
+            new THREE.TorusGeometry(0.22, 0.015, 10, 32),
+            new THREE.MeshStandardMaterial({
+              color: cfg.color,
+              emissive: cfg.color,
+              emissiveIntensity: 1.8
+            })
+          );
+          halo.rotation.x = Math.PI / 2;
+          halo.position.y = 1.78;
+          halo.visible = cfg.id === state.activePatronId;
+
+          grp.add(torso, head, halo);
+          this.scene.add(grp);
+          this.patronMeshes[cfg.id] = { group: grp, halo };
+        });
+      }
+
+      buildSensorOverlays() {
+        this.sensorGroup = new THREE.Group();
+        this.scene.add(this.sensorGroup);
+
+        const cyanWire = new THREE.MeshBasicMaterial({
+          color: 0x00f5d4,
+          wireframe: true,
+          transparent: true,
+          opacity: 0.55
+        });
+
+        // 270-Degree LiDAR Sweep Rings on Bar & Floor
+        this.lidarRing1 = new THREE.Mesh(
+          new THREE.RingGeometry(1.15, 1.20, 48, 1, -Math.PI * 0.25, Math.PI * 1.5),
+          new THREE.MeshBasicMaterial({ color: 0x00f5d4, side: THREE.DoubleSide, transparent: true, opacity: 0.45 })
+        );
+        this.lidarRing1.rotation.x = -Math.PI / 2;
+        this.lidarRing1.position.set(0, 1.04, -0.35);
+
+        this.lidarRing2 = new THREE.Mesh(
+          new THREE.RingGeometry(2.15, 2.22, 64, 1, -Math.PI * 0.25, Math.PI * 1.5),
+          new THREE.MeshBasicMaterial({ color: 0x06b6d4, side: THREE.DoubleSide, transparent: true, opacity: 0.35 })
+        );
+        this.lidarRing2.rotation.x = -Math.PI / 2;
+        this.lidarRing2.position.set(0, 0.02, -0.35);
+
+        // RGB-D Wireframe Bounding Box over Cocktail Glass / Grasp Target
+        this.graspBox = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.36, 0.32), cyanWire);
+        this.graspBox.position.set(0.24, 1.21, 0.45);
+
+        // Patron Bounding Box
+        this.patronBox = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.95, 0.55), cyanWire);
+        this.patronBox.position.set(-1.65, 1.22, 1.48);
+
+        this.sensorGroup.add(this.lidarRing1, this.lidarRing2, this.graspBox, this.patronBox);
+      }
+
+      highlightPatron(patronId) {
+        const patron = PATRONS[patronId];
+        if (!patron) return;
+
+        Object.entries(this.patronMeshes).forEach(([pid, obj]) => {
+          obj.halo.visible = pid === patronId;
+          if (pid === patronId && this.patronBox) {
+            this.patronBox.position.set(obj.group.position.x, 1.22, obj.group.position.z);
+          }
+        });
+
+        if (this.liquidMat) {
+          this.liquidMat.color.setHex(patron.liquidThree);
+          this.liquidMat.emissive.setHex(patron.liquidThree);
+        }
+      }
+
+      setMixologyVisualStep(step) {
+        this.mixologyStep = step;
+        if (this.liquidMesh) {
+          this.liquidMesh.scale.y = step >= 2 ? 1.0 : 0.15;
+        }
+        if (this.garnishMesh) {
+          this.garnishMesh.visible = step >= 4;
+        }
+        if (this.glassGroup) {
+          this.glassGroup.position.z = step === 4 ? 0.68 : 0.45;
+        }
+      }
+
+      setSensorOverlayVisible(visible) {
+        if (this.sensorGroup) {
+          this.sensorGroup.visible = visible;
+        }
+      }
+
+      triggerHotSwapVisual() {
+        this.hotSwapAnim = 1.0;
+      }
+
+      setCameraPreset(presetName) {
+        state.cameraPreset = presetName;
+        const labelMap = {
+          overview: 'BAR OVERVIEW',
+          closeup: 'ROBOT CLOSE-UP',
+          mixology: 'MIXOLOGY DECK',
+          lounge: 'PATRON LOUNGE'
+        };
+        const lbl = document.getElementById('hud-3d-cam-label');
+        if (lbl) lbl.textContent = labelMap[presetName] || 'BAR OVERVIEW';
+
+        document.querySelectorAll('.cam-preset-btn').forEach(btn => {
+          const active = btn.dataset.camPreset === presetName;
+          btn.className = active
+            ? 'cam-preset-btn touch-target px-2.5 py-2 rounded-xl font-mono text-[11px] font-bold border border-amber-400 bg-amber-500/20 text-amber-200 transition active:scale-95'
+            : 'cam-preset-btn touch-target px-2.5 py-2 rounded-xl font-mono text-[11px] font-bold border border-slate-700 bg-slate-900 text-slate-300 hover:border-amber-400/50 transition active:scale-95';
+        });
+
+        if (presetName === 'overview') {
+          this.orbit.targetTheta = 0.0;
+          this.orbit.targetPhi = 1.24;
+          this.orbit.targetRadius = 5.4;
+          this.orbit.targetLookAt.set(0, 1.38, 0.1);
+        } else if (presetName === 'closeup') {
+          this.orbit.targetTheta = 0.18;
+          this.orbit.targetPhi = 1.36;
+          this.orbit.targetRadius = 2.45;
+          this.orbit.targetLookAt.set(0, 1.56, -0.35);
+        } else if (presetName === 'mixology') {
+          this.orbit.targetTheta = -0.38;
+          this.orbit.targetPhi = 1.12;
+          this.orbit.targetRadius = 2.65;
+          this.orbit.targetLookAt.set(0.15, 1.25, 0.25);
+        } else if (presetName === 'lounge') {
+          this.orbit.targetTheta = 0.55;
+          this.orbit.targetPhi = 1.32;
+          this.orbit.targetRadius = 4.6;
+          this.orbit.targetLookAt.set(0, 1.42, 0.35);
+        }
+      }
+
+      bindControls() {
+        const el = this.renderer.domElement;
+
+        el.addEventListener('pointerdown', (e) => {
+          this.orbit.isDragging = true;
+          this.orbit.lastX = e.clientX;
+          this.orbit.lastY = e.clientY;
+        });
+
+        window.addEventListener('pointermove', (e) => {
+          if (!this.orbit.isDragging) return;
+          const dx = e.clientX - this.orbit.lastX;
+          const dy = e.clientY - this.orbit.lastY;
+          this.orbit.lastX = e.clientX;
+          this.orbit.lastY = e.clientY;
+
+          this.orbit.targetTheta -= dx * 0.0065;
+          this.orbit.targetPhi = Math.max(0.55, Math.min(1.52, this.orbit.targetPhi - dy * 0.0055));
+        });
+
+        window.addEventListener('pointerup', () => {
+          this.orbit.isDragging = false;
+        });
+
+        el.addEventListener('wheel', (e) => {
+          e.preventDefault();
+          this.orbit.targetRadius = Math.max(1.9, Math.min(8.5, this.orbit.targetRadius + e.deltaY * 0.003));
+        }, { passive: false });
+
+        // Two-finger pinch zoom support
+        el.addEventListener('touchstart', (e) => {
+          if (e.touches.length === 2) {
+            const dx = e.touches[0].clientX - e.touches[1].clientX;
+            const dy = e.touches[0].clientY - e.touches[1].clientY;
+            this.orbit.pinchDist = Math.hypot(dx, dy);
+          }
+        }, { passive: true });
+
+        el.addEventListener('touchmove', (e) => {
+          if (e.touches.length === 2 && this.orbit.pinchDist > 0) {
+            const dx = e.touches[0].clientX - e.touches[1].clientX;
+            const dy = e.touches[0].clientY - e.touches[1].clientY;
+            const dist = Math.hypot(dx, dy);
+            const delta = this.orbit.pinchDist - dist;
+            this.orbit.pinchDist = dist;
+            this.orbit.targetRadius = Math.max(1.9, Math.min(8.5, this.orbit.targetRadius + delta * 0.01));
+          }
+        }, { passive: true });
+
+        window.addEventListener('resize', () => this.onResize());
+      }
+
+      onResize() {
+        if (!this.container || !this.renderer || !this.camera) return;
+        const w = this.container.clientWidth;
+        const h = this.container.clientHeight;
+        if (w <= 0 || h <= 0) return;
+        this.camera.aspect = w / h;
+        this.camera.updateProjectionMatrix();
+        this.renderer.setSize(w, h);
+      }
+
+      animate() {
+        requestAnimationFrame(this.animate);
+        const t = this.clock.getElapsedTime();
+
+        // Smooth camera damping
+        this.orbit.theta += (this.orbit.targetTheta - this.orbit.theta) * 0.1;
+        this.orbit.phi += (this.orbit.targetPhi - this.orbit.phi) * 0.1;
+        this.orbit.radius += (this.orbit.targetRadius - this.orbit.radius) * 0.1;
+        this.orbit.lookAt.lerp(this.orbit.targetLookAt, 0.1);
+
+        const sinPhi = Math.sin(this.orbit.phi);
+        this.camera.position.set(
+          this.orbit.lookAt.x + this.orbit.radius * sinPhi * Math.sin(this.orbit.theta),
+          this.orbit.lookAt.y + this.orbit.radius * Math.cos(this.orbit.phi),
+          this.orbit.lookAt.z + this.orbit.radius * sinPhi * Math.cos(this.orbit.theta)
+        );
+        this.camera.lookAt(this.orbit.lookAt);
+
+        // Rotate flanking Art Week neon gallery sculptures
+        if (this.artSculptureL) this.artSculptureL.rotation.y = t * 0.9;
+        if (this.artSculptureR) this.artSculptureR.rotation.y = -t * 0.9;
+
+        // Head gaze towards active patron + speaking mouth pulse
+        if (this.headGroup) {
+          const patronX = state.activePatronId === 'zoe' ? -0.35 : state.activePatronId === 'nova' ? 0.35 : 0.0;
+          this.headGroup.rotation.y += (patronX - this.headGroup.rotation.y) * 0.08;
+          this.headGroup.position.y = 1.84 + Math.sin(t * 2.2) * 0.008;
+        }
+        if (this.voiceMouthBar) {
+          this.voiceMouthBar.scale.x = state.isSpeaking ? (0.7 + Math.abs(Math.sin(t * 18)) * 0.8) : 0.4;
+        }
+
+        // 4-Step Articulated Arm Kinematics
+        if (this.rightShoulder && this.leftShoulder) {
+          if (this.mixologyStep === 0) {
+            this.rightShoulder.shoulder.rotation.x = -0.42 + Math.sin(t * 1.6) * 0.04;
+            this.rightShoulder.shoulder.rotation.z = -0.12;
+            this.rightShoulder.elbow.rotation.x = -0.88;
+            this.leftShoulder.shoulder.rotation.x = -0.38 + Math.cos(t * 1.6) * 0.04;
+            this.leftShoulder.elbow.rotation.x = -0.82;
+          } else if (this.mixologyStep === 1) {
+            // Vision scan & welcoming gesture
+            this.leftShoulder.shoulder.rotation.x = -0.95;
+            this.leftShoulder.elbow.rotation.x = -0.45 + Math.sin(t * 4) * 0.1;
+            this.rightShoulder.shoulder.rotation.x = -0.5;
+          } else if (this.mixologyStep === 2) {
+            // Precision pour tilt
+            this.rightShoulder.shoulder.rotation.x = -1.15;
+            this.rightShoulder.shoulder.rotation.z = 0.25;
+            this.rightShoulder.elbow.rotation.x = -0.55;
+          } else if (this.mixologyStep === 3) {
+            // High-energy orbital shake!
+            const shake = Math.sin(t * 16) * 0.22;
+            this.rightShoulder.shoulder.rotation.x = -1.05 + shake;
+            this.rightShoulder.shoulder.rotation.z = 0.28;
+            this.rightShoulder.elbow.rotation.x = -1.15 - shake;
+            this.leftShoulder.shoulder.rotation.x = -0.95 - shake * 0.6;
+            this.leftShoulder.shoulder.rotation.z = -0.28;
+          } else if (this.mixologyStep === 4) {
+            // Garnish & serve presentation
+            this.leftShoulder.shoulder.rotation.x = -0.92;
+            this.leftShoulder.elbow.rotation.x = -0.42;
+            this.rightShoulder.shoulder.rotation.x = -0.48;
+            this.rightShoulder.shoulder.rotation.z = -0.1;
+          }
+        }
+
+        // Battery Hot-Swap backpack slide animation
+        if (this.hotSwapAnim > 0 && this.batteryPackGroup) {
+          this.hotSwapAnim = Math.max(0, this.hotSwapAnim - 0.018);
+          const eject = Math.sin(this.hotSwapAnim * Math.PI) * 0.24;
+          this.batteryPackGroup.position.z = -0.19 - eject;
+        }
+
+        // Sensor overlay subtle pulse
+        if (this.sensorGroup && this.sensorGroup.visible && this.lidarRing1) {
+          this.lidarRing1.rotation.z = Math.sin(t * 1.8) * 0.35;
+        }
+
+        this.renderer.render(this.scene, this.camera);
+      }
+    }
+
+    let scene3D = null;
+    try {
+      const container = document.getElementById('three-canvas-container');
+      if (container) {
+        scene3D = new MiamiArtWeekBar3D(container);
+      }
+    } catch (err) {
+      console.error('3D Renderer fallback triggered:', err);
+      const fb = document.getElementById('webgl-fallback');
+      if (fb) fb.classList.remove('hidden');
+    }
+
+    /* =========================================================================
+       5. VIEW 3: INTERACTIVE CLICK-MAPS, ROS 2 SIMULATOR & SAFETY CHECKLIST
+       ========================================================================= */
+    const CLICKMAP_DATA = {
+      '3d': {
+        title: 'WIREFRAME SCHEMATIC: 3D ART DECO BAR VIEW',
+        middleLabel: '3D ART DECO STAGE & AGIBOT A3',
+        pins: [
+          {
+            num: 1, x: '16%', y: '11%',
+            zone: 'HEADER // BRAND & MODE TABS',
+            title: 'Unified Mode Switcher Tabs',
+            desc: 'Switches seamlessly between 3D Art Deco Bar, 2D Tactical HUD, and Tutorial & Robot Docs while retaining live battery, patron, and mixology states.',
+            tip: 'All tabs enforce >=48px touch height for gloved or mobile operation.',
+            response: 'Zero interruption to active motion trajectories or speech audio.'
+          },
+          {
+            num: 2, x: '54%', y: '11%',
+            zone: 'HEADER // 1,152 Wh SMART BMS',
+            title: 'Dual-Battery Telemetry & Hot-Swap Trigger',
+            desc: 'Monitors real-time watt-hours across dual 576 Wh packs (1,152 Wh total) and executes a zero-downtime hot-swap back to 100%.',
+            tip: 'Tap "HOT-SWAP BATTERY" whenever capacity dips below 30%.',
+            response: 'Ejects and re-seats rear battery pack in 3D with BMS confirmation chime.'
+          },
+          {
+            num: 3, x: '86%', y: '11%',
+            zone: 'HEADER // PATRON & STAGE STATUS',
+            title: 'Live Patron, Mixology Stage & Audio Mute',
+            desc: 'Displays active VIP patron, current mixology step (0–4), voice equalizer waveform, and global audio mute toggle.',
+            tip: 'First tap anywhere initializes Web Audio lounge synth & speech ducking.',
+            response: 'Mutes or unmutes both ambient music and Web Speech synthesis.'
+          },
+          {
+            num: 4, x: '50%', y: '44%',
+            zone: 'VIEWPORT // INTERACTIVE 3D STAGE',
+            title: 'Orbitable Miami Art Week 3D Lounge',
+            desc: 'Full Three.js Art Deco bar featuring AGIBOT A3 Ultra, sunburst gold arches, pastel neon lighting, and seated patrons.',
+            tip: 'Drag/swipe with 1 finger to orbit; scroll or pinch with 2 fingers to zoom.',
+            response: 'Damped spherical camera orbits smoothly around the bar counter.'
+          },
+          {
+            num: 5, x: '18%', y: '56%',
+            zone: 'VIEWPORT // ORDER TELEMETRY CARD',
+            title: 'Active Cocktail & Step HUD Card',
+            desc: 'Shows the active patron’s bespoke Miami Art Week cocktail recipe and current autonomous step progress inside the viewport.',
+            tip: 'Updates live whenever a new patron or mixology step is triggered.',
+            response: 'Synchronizes liquid color and garnish mesh in the 3D coupe glass.'
+          },
+          {
+            num: 6, x: '20%', y: '86%',
+            zone: 'BOTTOM DOCK // PATRON SELECTOR',
+            title: 'Patron Selector & Spoken Banter Buttons',
+            desc: 'Selects Zoe Vance, Mateo Silva, or Nova Lin—shifting robot head gaze, highlighting their booth, and playing two-turn spoken banter.',
+            tip: 'Ambient lounge music automatically ducks while dialogue is spoken.',
+            response: 'AGIBOT turns toward the patron and speaks their Art Week greeting.'
+          },
+          {
+            num: 7, x: '55%', y: '86%',
+            zone: 'BOTTOM DOCK // MIXOLOGY & SENSORS',
+            title: 'Next Step, Auto-Serve & Sensor Overlays',
+            desc: 'Steps through or auto-runs the 4-step mixology loop and toggles 3D LiDAR 270° scan rings and RGB-D grasp bounding boxes.',
+            tip: 'Use AUTO-SERVE for hands-free end-to-end drink preparation.',
+            response: 'Animates 7-DOF arms, orbital shaker, pour tilt, and garnish placement.'
+          },
+          {
+            num: 8, x: '84%', y: '86%',
+            zone: 'BOTTOM DOCK // CAMERA PRESETS',
+            title: '4 Cinematic Camera Presets',
+            desc: 'One-tap camera transitions: Bar Overview, Robot Close-Up, Mixology Deck, and Patron Lounge.',
+            tip: 'Choose "Robot Close-Up" for a clear view of AGIBOT’s visor and chest screen.',
+            response: 'Smoothly interpolates camera position and look-at target.'
+          }
+        ]
+      },
+      '2d': {
+        title: 'WIREFRAME SCHEMATIC: 2D TACTICAL HUD VIEW',
+        middleLabel: '2D TOP-DOWN TACTICAL FLOORPLAN & PIPELINE',
+        pins: [
+          {
+            num: 1, x: '22%', y: '11%',
+            zone: 'PERSISTENT HEADER // SUITE SYNC',
+            title: 'Cross-Mode State Synchronization Bar',
+            desc: 'Maintains identical battery, patron, and mixology telemetry when switching from 3D Bar to 2D Tactical HUD.',
+            tip: 'Any step started in 3D can be finished in 2D HUD without losing state.',
+            response: 'Immediate real-time reflection across both 2D SVG and 3D canvas.'
+          },
+          {
+            num: 2, x: '34%', y: '34%',
+            zone: 'TACTICAL SVG // SPIRIT MATRIX',
+            title: 'Back-Bar Illuminated Spirit Matrix',
+            desc: 'Top-down schematic of the 4 spirit bays (Hibiscus Gin, Deco Rye, Yuzu Distillate, 24K Bitters).',
+            tip: 'Active ingredient bay highlights automatically during Step 2 (Precision Pour).',
+            response: 'Guides right-arm inverse kinematics to the exact bottle coordinate.'
+          },
+          {
+            num: 3, x: '48%', y: '44%',
+            zone: 'TACTICAL SVG // KINEMATIC CORE',
+            title: 'AGIBOT A3 Ultra & 7-DOF Reach Envelope',
+            desc: 'Displays live articulated left/right arm linkages, dual-pack battery indicator, and safe kinematic reach arc.',
+            tip: 'Watch arm linkages animate in real time across Steps 1 through 4.',
+            response: 'Prevents workspace collisions against the marble counter.'
+          },
+          {
+            num: 4, x: '62%', y: '36%',
+            zone: 'TACTICAL SVG // PERCEPTION CONE',
+            title: 'LiDAR 270° Cone & RGB-D Grasp Zone',
+            desc: 'Visualizes the 270-degree floor/counter laser scan cone and 0.4mm-resolution RGB-D grasp zone over the shaker and glass.',
+            tip: 'Toggle visibility anytime with the "LiDAR & RGB-D" button.',
+            response: 'Verifies clear obstacle zone before high-speed orbital shaking.'
+          },
+          {
+            num: 5, x: '32%', y: '60%',
+            zone: 'TACTICAL SVG // PATRON HOTSPOTS',
+            title: 'Clickable Bar Patron Hotspots',
+            desc: 'Interactive top-down nodes for Zoe Vance, Mateo Silva, and Nova Lin along the marble counter.',
+            tip: 'Tap any patron circle directly on the floorplan to greet and serve them.',
+            response: 'Locks active patron ID and triggers two-turn voice banter.'
+          },
+          {
+            num: 6, x: '76%', y: '38%',
+            zone: 'RIGHT PANEL // 4-STEP PIPELINE CARDS',
+            title: 'Direct Step Execution Cards',
+            desc: 'Four interactive progress cards (Order & Vision Scan, Precision Pour, Orbital Shake, Garnish & Serve) plus Auto-Serve.',
+            tip: 'Tap any individual card to jump directly to that mixology stage.',
+            response: 'Updates wrist torque, gripper force, and vision confidence readouts.'
+          },
+          {
+            num: 7, x: '76%', y: '60%',
+            zone: 'RIGHT PANEL // BANTER CONSOLE',
+            title: 'Patron Order & Art Week Quip Console',
+            desc: 'Displays cocktail notes and provides dedicated buttons to replay the patron intro or trigger witty Art Week quips.',
+            tip: 'Great for live booth demos during Miami Art Week VIP previews.',
+            response: 'Speaks dialogue via Web Speech API with lower-third captions.'
+          },
+          {
+            num: 8, x: '50%', y: '86%',
+            zone: 'TELEMETRY & TRANSCRIPT // LIVE LOG',
+            title: 'Servo Telemetry & Dialogue Transcript',
+            desc: 'Real-time readouts for R-Wrist Torque (Nm), Gripper Force (N), 1,000 Hz IK loop, and scrollable banter history.',
+            tip: 'Scroll the transcript box using the styled gold/cyan scrollbar.',
+            response: 'Logs every spoken utterance and system status change.'
+          }
+        ]
+      }
+    };
+
+    function renderClickMap(mode = state.clickMapMode, selectedPinNum = state.selectedPin) {
+      state.clickMapMode = mode;
+      state.selectedPin = selectedPinNum;
+      const data = CLICKMAP_DATA[mode];
+      if (!data) return;
+
+      document.querySelectorAll('.clickmap-tab').forEach(btn => {
+        const active = btn.dataset.clickmapMode === mode;
+        btn.className = active
+          ? 'clickmap-tab touch-target px-4 py-2 rounded-xl font-display text-xs font-bold border border-amber-400 bg-amber-500/20 text-amber-200 transition'
+          : 'clickmap-tab touch-target px-4 py-2 rounded-xl font-display text-xs font-bold border border-slate-700 bg-slate-900 text-slate-300 hover:border-cyan-400 transition';
+      });
+
+      const titleEl = document.getElementById('clickmap-schematic-title');
+      const midEl = document.getElementById('clickmap-middle-visual');
+      const pinsLayer = document.getElementById('clickmap-pins-layer');
+      const quickBar = document.getElementById('pin-quick-bar');
+      if (titleEl) titleEl.textContent = data.title;
+      if (midEl) {
+        midEl.innerHTML = `<div class="px-4 py-2 rounded-xl border border-dashed border-amber-400/50 text-[11px] font-mono text-slate-300 text-center">${data.middleLabel}</div>`;
+      }
+
+      if (pinsLayer) {
+        pinsLayer.innerHTML = '';
+        data.pins.forEach(pin => {
+          const isSel = pin.num === selectedPinNum;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.setAttribute('aria-label', `Inspect Hotspot Pin ${pin.num}: ${pin.title}`);
+          btn.style.left = pin.x;
+          btn.style.top = pin.y;
+          btn.style.transform = 'translate(-50%, -50%)';
+          btn.className = isSel
+            ? 'absolute w-11 h-11 rounded-full bg-amber-400 text-slate-950 font-display text-sm font-extrabold border-2 border-white shadow-lg shadow-amber-400/60 scale-110 transition z-20 flex items-center justify-center'
+            : 'absolute w-11 h-11 rounded-full bg-slate-900/95 text-cyan-300 hover:text-white font-display text-xs font-bold border-2 border-cyan-400 hover:border-amber-400 shadow-md transition z-10 flex items-center justify-center';
+          btn.textContent = pin.num;
+          btn.addEventListener('click', () => renderClickMap(mode, pin.num));
+          pinsLayer.appendChild(btn);
+        });
+      }
+
+      if (quickBar) {
+        quickBar.innerHTML = '';
+        data.pins.forEach(pin => {
+          const isSel = pin.num === selectedPinNum;
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = isSel
+            ? 'min-h-[44px] rounded-lg bg-amber-400 text-slate-950 font-display text-xs font-extrabold transition'
+            : 'min-h-[44px] rounded-lg bg-slate-900 border border-slate-700 text-slate-300 hover:border-cyan-400 font-mono text-xs font-bold transition';
+          b.textContent = pin.num;
+          b.addEventListener('click', () => renderClickMap(mode, pin.num));
+          quickBar.appendChild(b);
+        });
+      }
+
+      const activePin = data.pins.find(p => p.num === selectedPinNum) || data.pins[0];
+      document.getElementById('pin-detail-badge').textContent = `PIN #${activePin.num}`;
+      document.getElementById('pin-detail-zone').textContent = activePin.zone;
+      document.getElementById('pin-detail-title').textContent = activePin.title;
+      document.getElementById('pin-detail-desc').textContent = activePin.desc;
+      document.getElementById('pin-detail-tip').textContent = activePin.tip;
+      document.getElementById('pin-detail-response').textContent = activePin.response;
+    }
+
+    /* ROS 2 Packet Flow Simulator */
+    function simulateRos2Packet() {
+      const sel = document.getElementById('ros2-packet-type');
+      const cmd = sel ? sel.value : 'SERVE_DRINK';
+      const patron = PATRONS[state.activePatronId];
+      const bar = document.getElementById('ros-packet-bar');
+      const status = document.getElementById('ros-packet-status');
+      const rttBadge = document.getElementById('ros-rtt-badge');
+      const preview = document.getElementById('ros-json-preview');
+
+      audioEngine.playChime('step');
+
+      const payloads = {
+        SERVE_DRINK: {
+          jsonrpc: '2.0',
+          method: 'ros2.action.send_goal',
+          params: {
+            action: '/agibot_a3/mixology/execute_sequence',
+            patron_id: patron.id,
+            patron_name: patron.name,
+            cocktail: patron.drink,
+            steps: ['VISION_SCAN', 'PRECISION_POUR', 'ORBITAL_SHAKE', 'GARNISH_SERVE'],
+            battery_wh: state.batteryWh
+          }
+        },
+        PATRON_GREET: {
+          jsonrpc: '2.0',
+          method: 'ros2.service.call',
+          params: {
+            service: '/agibot_a3/hri/speak_and_gaze',
+            target_patron: patron.name,
+            audio_duck_db: -15.4,
+            utterance: patron.banter[1].text
+          }
+        },
+        BATTERY_HOTSWAP: {
+          jsonrpc: '2.0',
+          method: 'ros2.service.call',
+          params: {
+            service: '/agibot_a3/bms/dual_pack_hotswap',
+            total_capacity_wh: 1152,
+            active_bus_voltage_v: 48.2,
+            command: 'ENGAGE_PACK_B_LATCH'
+          }
+        },
+        LIDAR_SCAN: {
+          jsonrpc: '2.0',
+          method: 'ros2.publish',
+          params: {
+            topic: '/agibot_a3/perception/overlay_config',
+            lidar_fov_deg: 270,
+            rgbd_grasp_resolution_mm: 0.4,
+            overlay_enabled: state.sensorOverlay
+          }
+        }
+      };
+
+      if (preview) {
+        preview.textContent = JSON.stringify(payloads[cmd], null, 2);
+      }
+
+      const tiers = [1, 2, 3, 4].map(n => document.getElementById(`ros-tier-${n}`));
+      tiers.forEach(t => t && t.classList.remove('ring-2', 'ring-amber-400', 'scale-[1.02]'));
+
+      const stages = [
+        { idx: 0, pct: '25%', msg: 'LAYER 01 → Dispatched JSON-RPC packet over WebSocket (4.2 ms)...' },
+        { idx: 1, pct: '52%', msg: 'LAYER 02 → ROS 2 Humble Bridge validated DDS topic on Orin AGX (11.8 ms)...' },
+        { idx: 2, pct: '78%', msg: 'LAYER 03 → 1 kHz Whole-Body IK solved collision-free 42-DOF trajectory (18.5 ms)...' },
+        { idx: 3, pct: '100%', msg: 'LAYER 04 → Actuators, LiDAR/RGB-D & 1,152 Wh Smart BMS ACK received! (24.0 ms RTT)' }
+      ];
+
+      stages.forEach((st, i) => {
+        setTimeout(() => {
+          if (bar) bar.style.width = st.pct;
+          if (status) status.textContent = st.msg;
+          tiers.forEach((el, tidx) => {
+            if (!el) return;
+            if (tidx === st.idx) el.classList.add('ring-2', 'ring-amber-400', 'scale-[1.02]');
+            else el.classList.remove('ring-2', 'ring-amber-400', 'scale-[1.02]');
+          });
+          if (i === 3 && rttBadge) {
+            const jitter = (23.4 + Math.random() * 1.4).toFixed(1);
+            rttBadge.textContent = `VERIFIED RTT: ${jitter} ms`;
+          }
+        }, i * 360);
+      });
+    }
+
+    /* Interactive Pre-Flight Safety Checklist */
+    function renderSafetyChecklist() {
+      const container = document.getElementById('safety-checklist-container');
+      const scoreText = document.getElementById('safety-score-text');
+      const bar = document.getElementById('safety-progress-bar');
+      const banner = document.getElementById('safety-ready-banner');
+      if (!container) return;
+
+      container.innerHTML = '';
+      state.safetyItems.forEach(item => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = item.checked
+          ? 'touch-target w-full text-left p-3.5 rounded-xl bg-emerald-950/35 border border-emerald-500/50 hover:border-emerald-400 transition flex items-center gap-3'
+          : 'touch-target w-full text-left p-3.5 rounded-xl bg-slate-950/90 border border-slate-700 hover:border-amber-400 transition flex items-center gap-3';
+
+        btn.innerHTML = `
+          <span class="w-6 h-6 rounded-lg flex items-center justify-center shrink-0 font-mono text-xs font-bold ${
+            item.checked
+              ? 'bg-emerald-400 text-slate-950'
+              : 'bg-slate-900 border border-slate-600 text-slate-400'
+          }">${item.checked ? '✓' : ''}</span>
+          <span class="text-xs sm:text-sm font-medium ${item.checked ? 'text-emerald-100' : 'text-slate-200'}">${item.label}</span>
+        `;
+        btn.addEventListener('click', () => {
+          item.checked = !item.checked;
+          audioEngine.playChime('step');
+          renderSafetyChecklist();
+        });
+        container.appendChild(btn);
+      });
+
+      const done = state.safetyItems.filter(i => i.checked).length;
+      const total = state.safetyItems.length;
+      const pct = Math.round((done / total) * 100);
+
+      if (scoreText) scoreText.textContent = `${pct}% (${done} / ${total})`;
+      if (bar) bar.style.width = `${pct}%`;
+
+      if (banner) {
+        if (done === total) {
+          banner.className = 'px-3.5 py-2.5 rounded-xl bg-emerald-500/20 border border-emerald-400 text-xs sm:text-sm font-mono font-bold text-emerald-200';
+          banner.textContent = '✅ FLIGHT READY — AGIBOT A3 ULTRA AUTHORIZED FOR AUTONOMOUS MIAMI ART WEEK SERVICE';
+        } else {
+          const rem = total - done;
+          banner.className = 'px-3.5 py-2 rounded-xl bg-amber-500/15 border border-amber-400/40 text-xs font-mono text-amber-200';
+          banner.textContent = `⚠️ ${rem} verification item${rem > 1 ? 's' : ''} remaining before autonomous Miami Art Week bar service authorization.`;
+        }
+      }
+    }
+
+    /* =========================================================================
+       6. EVENT WIRING & INITIALIZATION
+       ========================================================================= */
+    function bindAllEvents() {
+      // Top Mode Switcher Tabs
+      document.querySelectorAll('.view-tab').forEach(btn => {
+        btn.addEventListener('click', () => switchView(btn.dataset.viewTab));
+      });
+
+      // Quick Jump View buttons inside Tutorial / Fallbacks
+      document.querySelectorAll('[data-jump-view]').forEach(btn => {
+        btn.addEventListener('click', () => switchView(btn.dataset.jumpView));
+      });
+
+      // Hot-Swap Battery Button
+      const btnHotSwap = document.getElementById('btn-hotswap');
+      if (btnHotSwap) btnHotSwap.addEventListener('click', triggerBatteryHotSwap);
+
+      // Audio Mute Buttons
+      [document.getElementById('btn-mute-mobile'), document.getElementById('btn-mute-desktop')].forEach(btn => {
+        if (btn) btn.addEventListener('click', () => audioEngine.setMuted(!state.isMuted));
+      });
+
+      // Patron Selector Buttons (3D & 2D)
+      document.querySelectorAll('.patron-btn').forEach(btn => {
+        btn.addEventListener('click', () => selectPatron(btn.dataset.patronBtn, true));
+      });
+
+      // 2D SVG Floorplan Patron Hotspots
+      document.querySelectorAll('[data-svg-patron]').forEach(grp => {
+        grp.addEventListener('click', () => selectPatron(grp.dataset.svgPatron, true));
+      });
+
+      // 3D Next Step & Auto-Serve
+      const btn3dNext = document.getElementById('btn-3d-next-step');
+      if (btn3dNext) {
+        btn3dNext.addEventListener('click', () => {
+          const next = state.mixologyStep >= 4 ? 1 : state.mixologyStep + 1;
+          setMixologyStep(next, true);
+        });
+      }
+      const btn3dAuto = document.getElementById('btn-3d-autoserve');
+      if (btn3dAuto) btn3dAuto.addEventListener('click', triggerAutoServe);
+
+      const btn2dAuto = document.getElementById('btn-2d-autoserve');
+      if (btn2dAuto) btn2dAuto.addEventListener('click', triggerAutoServe);
+
+      // 2D Individual Pipeline Cards
+      document.querySelectorAll('.step-card').forEach(card => {
+        card.addEventListener('click', () => {
+          setMixologyStep(Number(card.dataset.execStep), true);
+        });
+      });
+
+      // Sensor Overlay Toggles (3D & 2D)
+      const btn3dSensors = document.getElementById('btn-3d-sensors');
+      const btn2dSensors = document.getElementById('btn-2d-sensors');
+      if (btn3dSensors) btn3dSensors.addEventListener('click', toggleSensorOverlay);
+      if (btn2dSensors) btn2dSensors.addEventListener('click', toggleSensorOverlay);
+
+      // 3D Camera Preset Buttons
+      document.querySelectorAll('.cam-preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (scene3D) scene3D.setCameraPreset(btn.dataset.camPreset);
+        });
+      });
+
+      // 2D Banter Console Buttons
+      const btnReplay = document.getElementById('btn-2d-replay-intro');
+      if (btnReplay) {
+        btnReplay.addEventListener('click', () => {
+          const patron = PATRONS[state.activePatronId];
+          if (patron) audioEngine.speakDialogue(patron.banter);
+        });
+      }
+      const btnQuip = document.getElementById('btn-2d-art-quip');
+      if (btnQuip) {
+        btnQuip.addEventListener('click', () => {
+          const patron = PATRONS[state.activePatronId];
+          if (patron) audioEngine.speakDialogue(patron.quips);
+        });
+      }
+
+      // Tutorial Section Sub-Navigation Smooth Scroll
+      document.querySelectorAll('.doc-nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.doc-nav-btn').forEach(b => {
+            b.className = 'doc-nav-btn touch-target px-3 py-2 rounded-xl font-mono text-xs font-bold bg-slate-900 border border-slate-700 text-slate-300 hover:border-cyan-400 transition';
+          });
+          btn.className = 'doc-nav-btn touch-target px-3 py-2 rounded-xl font-mono text-xs font-bold bg-amber-500/20 border border-amber-400 text-amber-200 transition';
+          const target = document.getElementById(btn.dataset.docJump);
+          if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      });
+
+      // Click-Map Mode Tabs
+      document.querySelectorAll('.clickmap-tab').forEach(btn => {
+        btn.addEventListener('click', () => renderClickMap(btn.dataset.clickmapMode, 1));
+      });
+
+      // ROS 2 Packet Simulator
+      const btnPacket = document.getElementById('btn-simulate-packet');
+      if (btnPacket) btnPacket.addEventListener('click', simulateRos2Packet);
+
+      // Safety Checklist Verify All
+      const btnVerifyAll = document.getElementById('btn-safety-verify-all');
+      if (btnVerifyAll) {
+        btnVerifyAll.addEventListener('click', () => {
+          state.safetyItems.forEach(i => (i.checked = true));
+          audioEngine.playChime('hotswap');
+          renderSafetyChecklist();
+        });
+      }
+
+      // Gradual ambient telemetry drain (1 Wh every 10s when not swapping)
+      setInterval(() => {
+        if (!state.isSwapping && state.batteryWh > 180) {
+          state.batteryWh -= 1;
+          syncBatteryUI();
+        }
+      }, 10000);
+    }
+
+    // Boot application cleanly
+    window.addEventListener('DOMContentLoaded', () => {
+      bindAllEvents();
+      syncBatteryUI();
+      selectPatron('zoe', false);
+      setMixologyStep(0, false);
+      renderClickMap('3d', 1);
+      renderSafetyChecklist();
+    });
+  </script>
+</body>
+</html>
